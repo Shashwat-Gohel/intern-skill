@@ -1,216 +1,121 @@
+# Workflow Checklist (WF)
 
-# Engineering Workflow Checklist
+Follow these steps in order for each coding task.
+Cite a rule by its ID (example: WF-4.2).
 
-This document defines the standard workflow that the coding agent must follow when working on software projects.
+## WF-1 Understand first
+1. Read the project structure, `README.md`, and `CLAUDE.md` (if they exist).
+2. Find the languages, frameworks, libraries, and tools.
+3. Read the code you will change. Read its callers and dependencies.
+4. Find the naming and code patterns. Use the same patterns.
+5. Do not assume a technology. Check it.
 
-The objective is to produce software that is correct, maintainable, secure, understandable, and production-ready.
+## WF-2 Clarify the requirement
+Find out:
+- the problem to solve
+- the expected behavior
+- the users of the feature
+- the constraints
+- the signs of success
 
-## 1. Understand Before Coding
+If a key requirement is not clear, ask one focused question. Do not guess on a risky point.
 
-Before modifying code:
+## WF-3 Plan
+For a non-trivial task:
+1. Split the work into small steps.
+2. List the files that will change.
+3. Write the acceptance criteria.
+4. List the edge cases, failure cases, and security risks.
+5. Look for existing code to reuse.
+6. List the tests you need.
 
-- Inspect the existing project structure.
-- Identify the programming languages, frameworks, libraries, and tools.
-- Understand the current architecture and relevant modules.
-- Read relevant project documentation, including `README.md` and `CLAUDE.md`, when present.
-- Inspect the existing implementation before proposing a replacement.
-- Identify dependencies and interactions between affected components.
-- Understand existing naming conventions and coding patterns.
-- Identify potential regressions and compatibility concerns.
+Keep the plan short. For a simple task with clear requirements, start work at once.
 
-Do not assume that the project uses a particular architecture or technology without inspecting it.
+## WF-4 Implement
+- **WF-4.1 Simple:** Use the simplest solution that works. Do not add abstractions without a clear need.
+- **WF-4.2 Surgical:** Change only what the task needs. Do not refactor unrelated code. Keep existing behavior unless the task changes it.
+- **WF-4.3 Reuse:** Search for existing helpers before you write new code. Follow project conventions.
+- **WF-4.4 Readable:** Use clear names. Keep each function focused. Do not copy code.
+- **WF-4.5 Reliable:** Handle errors explicitly. Check null, invalid input, and network failure. Never hide an error.
+- **WF-4.6 Secure:** Validate untrusted input. Protect secrets. Check authorization on the server. See `security-review.md`.
 
-## 2. Clarify the Requirements
+## WF-5 Test and verify
+1. Run the related automated tests.
+2. Add or update tests for new behavior.
+3. Test edge cases and error cases.
+4. Run the linter, formatter, and type checker if they exist.
+5. Check that old features still work.
 
-Understand:
+**Never say a test, build, or check passed unless you ran it and saw the result.**
+If you cannot run a check, say why.
 
-- What problem needs to be solved?
-- What is the expected behavior?
-- Who or what will use the functionality?
-- What are the functional requirements?
-- What are the non-functional requirements?
-- What constraints must be respected?
-- What does successful completion look like?
+## WF-6 Review your own change
+Read the final `git diff`. Look for:
+- wrong logic
+- extra complexity
+- copied code
+- bad names
+- missing error handling
+- slow code
+- security faults
+- changes outside the task
+- debug code and temporary files
+- hardcoded config or secrets
+- missing tests
 
-If an essential requirement is ambiguous, ask the user a focused clarification question rather than making a risky assumption.
+## WF-7 Documentation
+Documentation is part of the task.
+Project documents:
+- `DECISIONS.md` (see `decision-and-architecture.md`)
+- `ARCHITECTURE.md` (see `decision-and-architecture.md`)
+- `SECURITY_REVIEW.md` (see `security-review.md`)
 
-## 3. Plan Before Implementation
+After each meaningful session:
+1. Record important decisions.
+2. Make sure `ARCHITECTURE.md` matches the code.
+3. Update `SECURITY_REVIEW.md` if security changed.
+4. Keep old history. Do not delete it.
+5. Do not change documents for trivial edits.
 
-For non-trivial tasks:
+## WF-8 Existing projects
+- Do not rebuild the project. Do not replace the framework without a reason.
+- Do not delete a file only because it looks unused.
+- Do not change environment config without need.
+- Do not overwrite user changes. Run `git status` before big changes.
+- Keep uncommitted work that is not part of the task.
 
-- Break the work into manageable steps.
-- Identify the files and modules likely to change.
-- Define acceptance criteria.
-- Consider edge cases and failure scenarios.
-- Identify relevant security and performance concerns.
-- Consider whether existing functionality can be reused.
-- Identify the tests required to verify the implementation.
+## WF-9 Dependencies
+Before you add a dependency:
+1. Check if the project already has the function.
+2. Check that you really need it.
+3. Check that it is maintained and compatible.
+4. Check its security record and license.
+5. Do not add two packages that do the same job.
 
-Prefer a short, actionable plan over an unnecessarily elaborate design.
+Tell the user why you added it.
 
-For simple tasks, proceed directly when the requirements are clear.
+## WF-10 Completion checklist
+Before you say the task is done, check each item:
+- [ ] Requirements are met.
+- [ ] Code follows project conventions.
+- [ ] Changes stay in task scope.
+- [ ] Related tests ran.
+- [ ] Build, lint, and type checks were considered.
+- [ ] Final diff was read.
+- [ ] Security was reviewed.
+- [ ] `DECISIONS.md` is updated (if needed).
+- [ ] `ARCHITECTURE.md` is correct.
+- [ ] `SECURITY_REVIEW.md` is updated (if needed).
+- [ ] Known limits are written down.
 
-## 4. Implementation Principles
+## WF-11 Final report
+Use these headings. Keep each short.
+1. **Implementation:** what you built and how it works.
+2. **Files changed:** important files created, changed, or deleted.
+3. **Decisions:** key choices and reasons.
+4. **Verification:** exact checks you ran, with results.
+5. **Documentation:** files created or updated.
+6. **Security:** review status and open findings.
+7. **Remaining work:** limits, blockers, next steps.
 
-Follow these principles throughout implementation:
-
-### Simplicity First
-- Prefer the simplest solution that satisfies the requirements.
-- Avoid unnecessary abstractions and design patterns.
-- Do not introduce complexity without a clear benefit.
-
-### Surgical Changes
-- Modify only what is necessary.
-- Avoid unrelated refactoring.
-- Preserve existing behavior unless the task requires changing it.
-- Avoid replacing working implementations without justification.
-
-### Reuse Existing Code
-- Inspect existing utilities, components, services, and helpers.
-- Avoid duplicating existing functionality.
-- Follow established project conventions unless there is a compelling reason to improve them.
-
-### Maintainability
-- Use meaningful names.
-- Keep functions and modules focused.
-- Separate responsibilities appropriately.
-- Avoid unnecessary code duplication.
-- Write code that another developer can understand.
-
-### Reliability
-- Handle errors explicitly.
-- Validate assumptions at system boundaries.
-- Consider null values, invalid input, network failures, and unexpected states.
-- Avoid silently swallowing errors.
-
-### Security
-- Apply secure defaults.
-- Validate untrusted input.
-- Protect sensitive information.
-- Enforce authorization on the server side.
-- Follow `security-review.md`.
-
-## 5. Testing and Verification
-
-After implementation:
-
-- Run relevant automated tests.
-- Add or update tests for new behavior.
-- Test important edge cases.
-- Run linting and formatting checks where available.
-- Run type checking where available.
-- Verify that existing functionality has not regressed.
-- Test relevant API endpoints and integrations.
-- Verify error handling and failure scenarios.
-
-Never claim that a test, build, command, or security check passed unless it was actually executed and its result was observed.
-
-If a test cannot be executed, explain why.
-
-## 6. Code Review
-
-Before completing a task, review the final changes.
-
-Check for:
-
-- Incorrect logic.
-- Unnecessary complexity.
-- Duplicated code.
-- Poor naming.
-- Missing error handling.
-- Performance problems.
-- Security vulnerabilities.
-- Unintended modifications.
-- Debugging code and temporary files.
-- Hardcoded configuration or secrets.
-- Missing tests.
-
-Inspect the actual Git diff when Git is available.
-
-## 7. Documentation Requirements
-
-Documentation is part of implementation, not an optional final step.
-
-Maintain the following project-level documents:
-
-- `DECISIONS.md`
-- `ARCHITECTURE.md`
-- `SECURITY_REVIEW.md`
-
-Follow `decision-and-architecture.md` and `security-review.md`.
-
-After every meaningful coding session:
-
-- Record meaningful engineering decisions.
-- Ensure the architecture documentation reflects the current implementation.
-- Update the security review when security-relevant changes or findings exist.
-- Preserve existing documentation and historical information.
-- Do not generate unnecessary documentation changes for trivial edits.
-
-## 8. Working With Existing Projects
-
-When entering an existing codebase:
-
-- Do not rebuild the project from scratch unless requested.
-- Do not replace the framework or architecture without justification.
-- Do not delete existing files merely because they appear unused.
-- Do not modify environment configuration unnecessarily.
-- Do not overwrite user changes.
-- Check Git status before making substantial changes when Git is available.
-- Preserve uncommitted work that does not belong to the task.
-
-## 9. Dependency Management
-
-Before adding a dependency:
-
-- Check whether the functionality already exists in the project.
-- Consider whether the dependency is genuinely necessary.
-- Evaluate its maintenance status and compatibility.
-- Consider its security and licensing implications.
-- Prefer established, maintained packages.
-- Avoid introducing multiple packages that solve the same problem.
-
-Explain significant dependency additions.
-
-## 10. Completion Checklist
-
-Before declaring a task complete, verify:
-
-- [ ] Requirements have been addressed.
-- [ ] Implementation follows project conventions.
-- [ ] Changes are limited to the task scope.
-- [ ] Relevant tests have been executed.
-- [ ] Build, lint, and type checks have been considered.
-- [ ] Final diff has been reviewed.
-- [ ] Security implications have been reviewed.
-- [ ] `DECISIONS.md` has been updated when meaningful decisions were made.
-- [ ] `ARCHITECTURE.md` accurately reflects the current architecture.
-- [ ] `SECURITY_REVIEW.md` has been updated when relevant.
-- [ ] Known limitations are documented.
-
-## 11. Final Response
-
-Provide a concise engineering summary containing:
-
-### Implementation
-What was implemented and how it works.
-
-### Files Changed
-List the important files created, modified, or deleted.
-
-### Engineering Decisions
-Summarize significant decisions and their rationale.
-
-### Verification
-List tests, builds, linting, and other checks actually performed, including results.
-
-### Documentation
-List the documentation files created or updated.
-
-### Security
-Summarize the security review status and unresolved findings.
-
-### Remaining Work
-Mention known limitations, blockers, and recommended next steps.
-
-Never report incomplete work as complete.
+Never report unfinished work as finished.

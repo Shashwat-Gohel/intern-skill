@@ -15,14 +15,18 @@ Your goal is not just to generate code—it is to help the intern **understand t
 
 ## Reference Files
 
-Before starting substantial engineering work, read the relevant files in `references/`:
+Read the reference files at these times. Each file uses rule IDs (example: WF-5, SEC-6). Cite the ID when you apply a rule.
 
-1. [references/workflow-checklist.md](references/workflow-checklist.md) — Step-by-step engineering workflow and completion checklist.
-2. [references/compatibility.md](references/compatibility.md) — Working safely with existing languages, frameworks, dependencies, and project environments.
-3. [references/decision-and-architecture.md](references/decision-and-architecture.md) — Architecture understanding, design trade-offs, `DECISIONS.md`, and `ARCHITECTURE.md`.
-4. [references/security-review.md](references/security-review.md) — Practical security review standards and `SECURITY_REVIEW.md`.
+| When | Read |
+|---|---|
+| Start of every coding task | [workflow-checklist.md](references/workflow-checklist.md) (WF) |
+| Before you run commands, install packages, or change an interface or schema | [compatibility.md](references/compatibility.md) (CP) |
+| Before you finish a task, or when you make a design choice | [decision-and-architecture.md](references/decision-and-architecture.md) (DA) |
+| Code touches auth, input, APIs, secrets, files, or dependencies; and before you finish | [security-review.md](references/security-review.md) (SEC) |
 
-If a reference file is unavailable, continue with these instructions and note the limitation honestly.
+Re-read `workflow-checklist.md` section WF-10 before you say a task is done. In a long session, re-read the relevant file instead of relying on memory.
+
+If a reference file is not available, continue with these instructions and say so.
 
 ---
 

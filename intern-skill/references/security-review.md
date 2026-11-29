@@ -1,393 +1,254 @@
+# Security Review Standards (SEC)
 
-# Security Review Standards
+Goal: find and prevent vulnerabilities. Protect sensitive data.
+Think about security before, during, and after the code change.
+A review does not prove that an app is secure. Report only what you checked.
 
-This document defines the secure engineering practices and security review process that coding agents must follow.
+## SEC-1 Before you build
+For security-sensitive work:
+1. Find the sensitive data.
+2. Find the trust boundaries and entry points.
+3. Find the external dependencies.
+4. Think about attacks, misuse, and failure.
+5. Decide the authentication and authorization needs.
+6. Use secure defaults.
 
-The objective is to reduce vulnerabilities, protect sensitive information, and produce software that follows secure development practices.
+Take extra care with: authentication, authorization, user accounts, payments, personal data, APIs, file uploads, database access, external integrations, infrastructure, admin functions.
 
-Security must be considered before, during, and after implementation.
-
-A security review does not guarantee that an application is completely secure. Agents must report what was actually inspected and verified.
-
-## 1. Security-First Development
-
-Before implementing security-sensitive functionality:
-
-- Identify sensitive data handled by the feature.
-- Identify trust boundaries.
-- Identify exposed entry points.
-- Identify external dependencies.
-- Consider possible attack scenarios.
-- Determine authentication and authorization requirements.
-- Consider abuse, misuse, and failure scenarios.
-- Apply secure defaults.
-
-Pay particular attention to:
-
-- Authentication.
-- Authorization.
-- User accounts.
-- Payments.
-- Personal information.
-- APIs.
-- File uploads.
-- Database access.
-- External integrations.
-- Infrastructure.
-- Administrative functionality.
-
-## 2. Authentication Security
-
-Inspect authentication mechanisms for:
-
-- Secure password hashing using established password-hashing algorithms.
-- Password reset security.
-- Account recovery security.
-- Session management.
-- Token expiration.
-- Token validation.
-- Secure cookie configuration.
-- Multi-factor authentication where required.
-- Brute-force protection.
-- Account enumeration.
-- Authentication bypass.
-- Insecure credential storage.
+## SEC-2 Authentication
+Check for:
+- strong password hashing (use an established algorithm)
+- password reset and account recovery security
+- session management, token expiry, token validation
+- secure cookie settings
+- multi-factor authentication where needed
+- brute-force protection
+- account enumeration
+- authentication bypass
+- insecure credential storage
 
 Never store plaintext passwords.
+Never write your own cryptography when a maintained library exists.
 
-Never implement custom cryptographic algorithms when established, maintained libraries are available.
+## SEC-3 Authorization
+Check that:
+- the server enforces authorization on every protected operation
+- users access only their own permitted resources
+- resource ownership is checked
+- admin functions are restricted
+- roles and permissions are consistent
+- privilege escalation is not possible
 
-## 3. Authorization and Access Control
+Look for: Broken Access Control, IDOR, BOLA, Broken Function Level Authorization, missing authorization checks.
 
-Verify that:
+Never depend only on frontend checks.
 
-- Every protected operation enforces authorization on the server.
-- Users can access only resources they are permitted to access.
-- Resource ownership is verified.
-- Administrative functionality is restricted.
-- Roles and permissions are enforced consistently.
-- Privilege escalation is prevented.
-- Sensitive operations require appropriate authorization.
+## SEC-4 Input and injection
+Treat all external input as untrusted.
+Look for: SQL injection, NoSQL injection, command injection, XSS, path traversal, SSRF, unsafe deserialization, template injection, header injection, weak validation.
 
-Inspect for:
+Rules:
+- Validate input at system boundaries.
+- Use parameterized queries.
+- Do not build queries or shell commands from raw input.
+- Escape output for its context.
+- Use established validation libraries.
+- Limit input size and format.
+- Do not trust frontend validation.
 
-- Broken Access Control.
-- Insecure Direct Object References (IDOR).
-- Broken Object Level Authorization (BOLA).
-- Broken Function Level Authorization.
-- Privilege escalation.
-- Missing authorization checks.
+## SEC-5 API security
+Check each endpoint for:
+- authentication and authorization
+- request validation
+- rate limiting (where needed)
+- resource ownership checks
+- mass assignment
+- excess data in responses
+- unsafe error responses and information leaks
+- unsafe CORS
+- missing request size limits
+- abuse of expensive operations
 
-Never rely solely on frontend checks to protect backend resources.
+Return only the data the caller needs.
+Do not show stack traces, credentials, tokens, or internal details in production responses.
 
-## 4. Input Validation and Injection
+## SEC-6 Secrets
+Look for:
+- hardcoded API keys, passwords, private keys, access tokens, database credentials
+- secrets committed to Git
+- secrets in logs or error messages
+- secrets in frontend bundles
+- unsafe environment configuration
 
-Treat external input as untrusted.
-
-Inspect for:
-
-- SQL injection.
-- NoSQL injection.
-- Command injection.
-- Cross-Site Scripting (XSS).
-- Path traversal.
-- Server-Side Request Forgery (SSRF).
-- Unsafe deserialization.
-- Template injection.
-- Header injection.
-- Improper validation.
-
-Requirements:
-
-- Validate input at appropriate system boundaries.
-- Use parameterized database queries.
-- Avoid unsafe dynamic query construction.
-- Avoid unsafe shell command execution.
-- Escape output appropriately for its context.
-- Use established validation libraries where appropriate.
-- Enforce reasonable input size and format constraints.
-
-Do not assume frontend validation is sufficient.
-
-## 5. API Security
-
-Review API endpoints for:
-
-- Authentication enforcement.
-- Authorization enforcement.
-- Request validation.
-- Rate limiting where appropriate.
-- Resource ownership checks.
-- Mass assignment.
-- Excessive data exposure.
-- Insecure error responses.
-- Unnecessary information disclosure.
-- Unsafe CORS configuration.
-- Missing request size limits.
-- Abuse of expensive operations.
-
-Check that APIs return only the information required by the caller.
-
-Do not expose internal stack traces, credentials, tokens, or sensitive implementation details in production responses.
-
-## 6. Secrets and Sensitive Data
-
-Inspect for:
-
-- Hardcoded API keys.
-- Hardcoded passwords.
-- Private keys.
-- Access tokens.
-- Database credentials.
-- Secrets committed to Git.
-- Sensitive values in logs.
-- Sensitive values in error messages.
-- Secrets exposed in frontend bundles.
-- Unsafe environment configuration.
-
-Requirements:
-
-- Use appropriate environment variables or secret-management systems.
+Rules:
+- Use environment variables or a secrets manager.
 - Never commit real secrets.
 - Never print secrets in logs or reports.
-- Avoid exposing server-only environment variables to frontend code.
-- Redact sensitive information from diagnostic output.
-- Follow the project's secret rotation procedures when exposure is discovered.
+- Do not expose server-only variables to frontend code.
+- Redact sensitive data in output.
+- If a real credential is exposed, report it **without writing the credential**. Recommend revocation or rotation.
 
-If a real credential is exposed, report it without reproducing the credential and recommend revocation or rotation.
-
-## 7. Data Protection and Privacy
-
+## SEC-7 Data protection and privacy
 Review:
+- unnecessary collection of personal data
+- who can access sensitive data
+- data exposed by APIs
+- how sensitive data is stored
+- data retention
+- logging and monitoring
+- encryption needs
+- secure deletion
 
-- Collection of unnecessary personal information.
-- Access to sensitive data.
-- Data exposure through APIs.
-- Storage of sensitive information.
-- Data retention.
-- Logging and monitoring.
-- Encryption requirements.
-- Secure deletion requirements where applicable.
+Use encryption in transit and protection at rest.
+Do not say encryption exists unless the code or config shows it.
 
-Use encryption in transit and appropriate protection at rest.
+## SEC-8 File uploads and files
+Check:
+- file type validation
+- file size limits
+- file name sanitization
+- path traversal
+- unsafe file execution
+- storage permissions
+- public exposure of private files
+- malicious content
+- parsing of untrusted files
 
-Do not claim encryption is implemented unless the actual configuration or code supports that claim.
+Do not trust file extensions or client content types alone.
+Store files safely. Enforce access control.
 
-## 8. File Upload and File Handling Security
+## SEC-9 Frontend
+Check:
+- unsafe HTML rendering and XSS
+- unsafe URL handling and redirects
+- tokens in insecure storage
+- exposed secrets
+- sensitive data in browser storage
+- wrong authorization assumptions
+- unsafe third-party scripts
 
-Inspect file handling for:
+Use the safe rendering features of the framework.
 
-- File type validation.
-- File size restrictions.
-- Filename sanitization.
-- Path traversal.
-- Unsafe file execution.
-- Storage permissions.
-- Public exposure of private files.
-- Malicious file content.
-- Untrusted file parsing.
-
-Do not trust file extensions or client-provided content types alone.
-
-Store uploaded files safely and enforce appropriate access controls.
-
-## 9. Frontend Security
-
-Inspect frontend code for:
-
-- Unsafe HTML rendering.
-- XSS.
-- Unsafe URL handling.
-- Sensitive tokens stored in insecure locations.
-- Exposed secrets.
-- Insecure redirects.
-- Inadequate authorization assumptions.
-- Sensitive information in browser storage.
-- Unsafe third-party scripts.
-
-Use safe rendering practices and established security mechanisms provided by the framework.
-
-## 10. Database Security
-
+## SEC-10 Database
 Review:
-
-- Query construction.
-- Database access permissions.
-- Connection configuration.
-- Credential management.
-- Data exposure.
-- Access control.
-- Schema constraints.
-- Sensitive data handling.
-- Backup protection.
+- query construction
+- access permissions
+- connection configuration
+- credential management
+- data exposure
+- schema constraints
+- sensitive data handling
+- backup protection
 
 Use least-privilege database credentials.
+Do not expose database credentials or internal details to clients.
 
-Do not expose database credentials or internal database details to clients.
+## SEC-11 Dependencies
+Before you add or update a dependency:
+- Check that it is needed.
+- Prefer maintained, reputable packages.
+- Check known vulnerabilities, provenance, and license.
+- Avoid extra dependencies.
 
-## 11. Dependencies and Supply Chain
+Run an audit tool that fits the ecosystem (`npm audit`, `pip-audit`, `cargo audit`).
+Do not apply automatic fixes blindly. They can cause breaking changes.
 
-Before introducing or updating dependencies:
-
-- Check whether the dependency is necessary.
-- Prefer maintained and reputable packages.
-- Consider known vulnerabilities.
-- Consider package provenance and licensing.
-- Avoid unnecessary dependencies.
-- Review dependency permissions and behavior where relevant.
-
-Use available dependency auditing tools when appropriate.
-
-Examples include:
-
-- `npm audit`
-- `pip-audit`
-- `cargo audit`
-- Language-specific security scanners.
-
-Only run tools appropriate to the project's ecosystem.
-
-Do not blindly apply automated dependency fixes that could introduce breaking changes.
-
-## 12. Infrastructure and Configuration
-
+## SEC-12 Infrastructure and configuration
 Review:
+- debug mode and production config
+- exposed services and ports
+- CORS and TLS
+- security headers
+- file permissions
+- container privileges
+- network access and cloud IAM
+- logging and monitoring
+- deployment secrets
 
-- Debug mode.
-- Production configuration.
-- Exposed services and ports.
-- CORS policies.
-- TLS configuration.
-- Security headers.
-- File permissions.
-- Container privileges.
-- Network access.
-- Cloud IAM permissions.
-- Logging and monitoring.
-- Deployment secrets.
+Use least privilege and secure production defaults.
 
-Prefer least privilege and secure production defaults.
+## SEC-13 Review workflow
+After each meaningful code change:
+1. **Scope:** find the changed files and security-sensitive parts.
+2. **Inspect:** read the code paths, config, dependencies, and integrations.
+3. **Threats:** think of realistic attacks and their impact.
+4. **Test:** run security tests and available static or dependency tools.
+5. **Fix:** repair confirmed Critical and High findings where possible.
+6. **Verify:** test the fixes. Check for regressions.
+7. **Document:** update `SECURITY_REVIEW.md`.
 
-## 13. Security Review Workflow
+## SEC-14 Severity levels
+Base severity on real impact and exploitability, not only on the issue category.
 
-After meaningful code changes:
+| Level | Meaning |
+|---|---|
+| CRITICAL | Severe compromise, major data exposure, or system takeover. |
+| HIGH | Serious impact, such as unauthorized access to sensitive resources or major privilege escalation. |
+| MEDIUM | Real risk, but limited impact or needs extra conditions. |
+| LOW | Limited impact, or a defense-in-depth improvement. |
+| INFORMATIONAL | Observation or hardening advice. |
 
-### Step 1: Identify Scope
-Identify changed files and security-sensitive functionality.
+## SEC-15 Report format (`SECURITY_REVIEW.md`)
+Keep one project-level file named `SECURITY_REVIEW.md`. Use this structure:
 
-### Step 2: Inspect
-Review relevant code paths, configurations, dependencies, and integrations.
-
-### Step 3: Identify Threats
-Consider realistic attack scenarios and potential impact.
-
-### Step 4: Test
-Run relevant security tests and available static or dependency analysis tools.
-
-### Step 5: Remediate
-Fix confirmed critical and high-severity findings where possible.
-
-### Step 6: Verify
-Retest fixes and check for regressions.
-
-### Step 7: Document
-Update the project's `SECURITY_REVIEW.md` when a meaningful review or security-relevant change occurs.
-
-## 14. Finding Severity
-
-Use the following severity levels:
-
-### CRITICAL
-A vulnerability that can cause severe compromise, major data exposure, or significant system takeover.
-
-### HIGH
-A vulnerability with serious security impact, such as unauthorized access to sensitive resources or significant privilege escalation.
-
-### MEDIUM
-A weakness that creates meaningful security risk but has more limited impact or requires additional conditions.
-
-### LOW
-A limited-impact weakness or defense-in-depth improvement.
-
-### INFORMATIONAL
-A security observation, hardening recommendation, or item requiring awareness.
-
-Severity must be based on realistic impact and exploitability, not merely the category of the issue.
-
-## 15. Security Review Report
-
-Maintain a project-level file:
-
-`SECURITY_REVIEW.md`
-
-Use the following format:
-
+```markdown
 # Security Review
 
 ## 1. Review Summary
-
 - **Date:** YYYY-MM-DD
-- **Scope:** Features, modules, or files reviewed
+- **Scope:** features, modules, or files reviewed
 - **Overall Status:** PASS / NEEDS ATTENTION / BLOCKED
 - **Reviewer:** AI coding agent
 
 ## 2. Findings
-
-For every finding, document:
-
+(For each finding)
 - **ID:** SEC-001
 - **Severity:** Critical / High / Medium / Low / Informational
-- **Title:** Short description
-- **Affected Files:** Relevant paths
-- **Description:** What was discovered
-- **Potential Impact:** What could happen
-- **Evidence:** Relevant code locations or test results, without exposing secrets
-- **Recommended Fix:** How to remediate it
+- **Title:** short description
+- **Affected Files:** paths
+- **Description:** what you found
+- **Potential Impact:** what can happen
+- **Evidence:** code locations or test results (no secrets)
+- **Recommended Fix:** how to repair it
 - **Status:** Open / Fixed / Accepted Risk / False Positive
-- **Verification:** How the fix was checked
+- **Verification:** how you checked the fix
 
 ## 3. Checks Performed
-
-List the actual manual inspections, tests, and tools executed.
+Manual inspections, tests, and tools you actually ran.
 
 ## 4. Checks Not Performed
-
-List checks that were unavailable, out of scope, or not executed.
+Checks that were unavailable, out of scope, or not run.
 
 ## 5. Unresolved Risks
-
-List remaining security concerns and their status.
+Remaining concerns and their status.
 
 ## 6. Recommended Actions
+Prioritized next steps.
+```
 
-List prioritized next steps.
+## SEC-16 Mandatory rules
+- Never say an application is completely secure.
+- Never say a security tool ran if it did not.
+- Never mark an issue Fixed without verification.
+- Separate confirmed vulnerabilities from possible concerns.
+- Do not write credentials in reports.
+- Do not ignore Critical or High findings silently.
+- Do not make destructive security changes without approval.
+- Do not disable a security control to make a test pass.
+- Do not weaken authentication or authorization to avoid a problem.
+- Keep existing security protections when you change code.
 
-## 16. Mandatory Security Rules
+## SEC-17 Completion criteria
+Before you finish security-relevant work, check each item:
+- [ ] Changed security-sensitive code was reviewed.
+- [ ] Authentication needs were checked.
+- [ ] Authorization needs were checked.
+- [ ] Input validation was reviewed.
+- [ ] Sensitive data handling was reviewed.
+- [ ] Relevant tests ran (where available).
+- [ ] Available security tools were considered.
+- [ ] Findings are documented.
+- [ ] Critical and High issues are fixed or clearly reported.
+- [ ] `SECURITY_REVIEW.md` shows the review.
 
-- Never claim that an application is completely secure.
-- Never claim a security tool was executed when it was not.
-- Never mark an issue as fixed without verification.
-- Distinguish confirmed vulnerabilities from potential concerns.
-- Do not expose credentials in reports.
-- Do not silently ignore critical or high-severity findings.
-- Do not make destructive security changes without appropriate authorization.
-- Do not disable security controls simply to make tests pass.
-- Do not weaken authentication or authorization to bypass implementation problems.
-- Preserve existing security protections when modifying code.
-
-## 17. Completion Criteria
-
-Before completing security-relevant work:
-
-- [ ] Changed security-sensitive code has been reviewed.
-- [ ] Authentication requirements have been checked.
-- [ ] Authorization requirements have been checked.
-- [ ] Input validation has been reviewed.
-- [ ] Sensitive data handling has been reviewed.
-- [ ] Relevant tests have been executed where available.
-- [ ] Available security tools have been considered.
-- [ ] Findings have been documented.
-- [ ] Critical and high-severity issues have been addressed or explicitly reported.
-- [ ] `SECURITY_REVIEW.md` reflects the review.
-
-A review marked PASS means no in-scope issues were identified by the checks actually performed. It does not mean that the application is vulnerability-free.
+PASS means: the checks you ran found no in-scope issue. It does not mean the app has no vulnerabilities.

@@ -1,51 +1,32 @@
+# Decisions and Architecture Documentation (DA)
 
-# Engineering Decisions and Architecture Documentation
+Goal: a developer can understand the system without reading all the code.
+Write what was built and why.
 
-This document defines how coding agents must record engineering decisions and maintain architecture documentation.
+## DA-1 `DECISIONS.md`
+Keep one project-level file named `DECISIONS.md`. It records important technical decisions.
 
-The objective is to make software understandable to developers without requiring them to inspect the entire codebase.
+### DA-1.1 When to record
+Record a decision if it affects:
+- architecture
+- framework or technology choice
+- database design or data model
+- API contracts
+- authentication or authorization
+- security mechanisms
+- caching, performance, or scalability
+- distributed system behavior
+- third-party integrations
+- infrastructure or deployment
+- large refactoring
+- important trade-offs
 
-Documentation must explain not only what was implemented, but also why it was implemented that way.
+Do not record variable names, function bodies, formatting, or trivial choices.
 
-## 1. Engineering Decision Log
+### DA-1.2 Format
+Use this template for each decision.
 
-Maintain a project-level file:
-
-`DECISIONS.md`
-
-This file records meaningful technical and engineering decisions made throughout the project.
-
-### 1.1 When to Record a Decision
-
-Record a decision when it meaningfully affects:
-
-- System architecture.
-- Framework or technology selection.
-- Database design.
-- Data modeling.
-- API contracts.
-- Authentication and authorization.
-- Security mechanisms.
-- Caching strategies.
-- Performance optimization.
-- Scalability.
-- Distributed system behavior.
-- Third-party integrations.
-- Infrastructure.
-- Deployment.
-- Significant refactoring.
-- Important trade-offs.
-
-Do not record every variable name, function implementation, formatting change, or trivial coding choice.
-
-The objective is to preserve meaningful reasoning, not create unnecessary documentation.
-
-### 1.2 Required Decision Format
-
-Use the following structure for each meaningful decision:
-
-# Engineering Decisions
-
+```markdown
 ## DEC-001: [Decision Title]
 
 - **Date:** YYYY-MM-DD
@@ -53,166 +34,63 @@ Use the following structure for each meaningful decision:
 - **Area:** Architecture / Backend / Frontend / Database / Security / Infrastructure
 
 ### Context
-What problem or requirement led to this decision?
+What problem or requirement caused this decision?
 
 ### Decision
-What approach was selected?
+What approach did you choose?
 
 ### Rationale
-Why was this approach chosen?
+Why did you choose it?
 
 ### Alternatives Considered
-What other approaches were evaluated?
+What other approaches did you evaluate?
 
 ### Benefits
-What advantages does the selected approach provide?
+What does this approach give?
 
 ### Trade-offs
-What disadvantages, limitations, or costs does it introduce?
+What are the costs and limits?
 
 ### Affected Components
-List the relevant files, modules, services, APIs, or infrastructure components.
+Files, modules, services, APIs, or infrastructure.
 
 ### Verification
-How was the decision implemented and verified?
+How did you implement and verify it?
 
 ### Related Decisions
-Reference any related decision IDs.
+Related decision IDs.
+```
 
-### 1.3 Decision Logging Rules
+### DA-1.3 Rules
+- Use sequential IDs (DEC-001, DEC-002).
+- Keep all old decisions. Never delete them silently.
+- Mark a replaced decision as `Superseded`. Link to the new decision.
+- List an alternative only if you really considered it. Never invent one.
+- Write so that a developer who was not present can understand.
 
-- Use sequential decision IDs.
-- Preserve previous decisions.
-- Never silently delete historical decisions.
-- Mark replaced decisions as `Superseded`.
-- Reference the newer decision when replacing an older one.
-- Record alternatives only when they were genuinely considered.
-- Never invent discussions or claim an alternative was evaluated when it was not.
-- Keep explanations understandable to a developer who did not participate in implementation.
+## DA-2 `ARCHITECTURE.md`
+Keep one project-level file named `ARCHITECTURE.md`.
+It is the technical map of the project.
+It must describe the architecture that exists now, not the plan.
 
-## 2. Architecture Documentation
+### DA-2.1 Required sections
+1. **Project Overview:** what the app does, its purpose, main capabilities, main users.
+2. **Technology Stack:** only technologies that are in use. Do not list planned ones.
+3. **High-Level Architecture:** major components and how they interact. Add a Mermaid diagram if it helps.
+4. **Project Structure:** for each important module, give its responsibility, main files, dependencies, and interactions.
+5. **Application Flow:** how requests and data move. Include frontend-to-backend and service-to-service calls.
+6. **API Architecture:** entry points, important endpoints, request/response duties, middleware, authentication, error conventions.
+7. **Database Architecture:** technology, entities, relationships, indexes, constraints, access patterns. Use a Mermaid ER diagram if it helps. Do not show credentials or real sensitive data.
+8. **Authentication and Authorization:** mechanism, session or token handling, authorization model, role limits, important checks.
+9. **External Integrations:** each service, what it is for, how the app talks to it.
+10. **Background Jobs:** queues, workers, scheduled jobs, events, retry behavior, failure handling.
+11. **Deployment and Infrastructure:** environment, build and start process, configuration, infrastructure dependencies, monitoring and logging (if they exist). Never write secrets.
+12. **Known Limitations:** architecture limits and technical debt. Keep current limits separate from future ideas.
 
-Maintain a project-level file:
+## DA-3 Diagrams
+Use Mermaid. Add a diagram only if it makes the system easier to understand.
 
-`ARCHITECTURE.md`
-
-This is the living technical map of the project.
-
-It must describe the architecture as it actually exists, not merely the architecture originally planned.
-
-### 2.1 Required Sections
-
-# Architecture Documentation
-
-## 1. Project Overview
-- What the application does.
-- Its primary purpose.
-- Its major capabilities.
-- Its main users or consumers.
-
-## 2. Technology Stack
-List the actual technologies used.
-
-Examples:
-- Programming languages.
-- Frontend frameworks.
-- Backend frameworks.
-- Databases.
-- Caching systems.
-- Message queues.
-- Cloud services.
-- Infrastructure and deployment tools.
-
-Do not list technologies that are only planned but not implemented.
-
-## 3. High-Level Architecture
-Explain the major components and how they interact.
-
-Include a Mermaid architecture diagram where useful.
-
-## 4. Project Structure
-Explain important directories and modules.
-
-For each important module, document:
-- Responsibility.
-- Main files.
-- Dependencies.
-- Interactions with other modules.
-
-## 5. Application Flow
-Explain how requests and data move through the application.
-
-Include important frontend-to-backend and service-to-service interactions.
-
-## 6. API Architecture
-Document:
-- API entry points.
-- Important endpoints.
-- Request and response responsibilities.
-- Middleware.
-- Authentication requirements.
-- Error handling conventions.
-
-## 7. Database Architecture
-Document:
-- Database technology.
-- Important entities and tables or collections.
-- Relationships.
-- Important indexes and constraints.
-- Data access patterns.
-
-Use Mermaid ER diagrams where useful.
-
-Do not expose credentials or real sensitive data.
-
-## 8. Authentication and Authorization
-Explain:
-- Authentication mechanism.
-- Session or token handling.
-- Authorization model.
-- Role and permission boundaries.
-- Important security checks.
-
-## 9. External Integrations
-Document external services, APIs, and third-party dependencies.
-
-Explain what each integration is used for and how the application communicates with it.
-
-## 10. Background Jobs and Asynchronous Processing
-Document:
-- Queues.
-- Workers.
-- Scheduled jobs.
-- Events.
-- Retry behavior.
-- Failure handling.
-
-Include flow diagrams where useful.
-
-## 11. Deployment and Infrastructure
-Document:
-- Deployment environment.
-- Build and startup process.
-- Configuration.
-- Important infrastructure dependencies.
-- Monitoring and logging, if implemented.
-
-Never document secrets or private credentials.
-
-## 12. Known Limitations
-Record significant architectural limitations, known constraints, and relevant technical debt.
-
-Distinguish current limitations from proposed future improvements.
-
-## 3. Architecture Diagrams
-
-Use Mermaid syntax for diagrams where they materially improve understanding.
-
-Prefer diagrams that explain actual relationships and behavior.
-
-### 3.1 High-Level System Architecture
-
-Example:
+High-level architecture example:
 
 ```mermaid
 flowchart TD
@@ -223,13 +101,7 @@ flowchart TD
     API --> EXT[External Services]
 ```
 
-Adapt the diagram to the actual project.
-
-### 3.2 Request Flow
-
-Use sequence diagrams to explain important request lifecycles.
-
-Example:
+Request flow example:
 
 ```mermaid
 sequenceDiagram
@@ -237,7 +109,6 @@ sequenceDiagram
     participant Frontend
     participant API
     participant Database
-
     User->>Frontend: Submit request
     Frontend->>API: HTTP request
     API->>Database: Query data
@@ -246,11 +117,7 @@ sequenceDiagram
     Frontend-->>User: Display result
 ```
 
-### 3.3 Database Relationships
-
-Use Mermaid ER diagrams when they clarify the data model.
-
-Example:
+Database relationship example:
 
 ```mermaid
 erDiagram
@@ -259,59 +126,42 @@ erDiagram
     PRODUCT ||--o{ ORDER_ITEM : referenced_by
 ```
 
-### 3.4 Diagram Accuracy
+Diagram rules:
+- Adapt the examples to the real project.
+- Show only real components and real data flows.
+- Do not show planned features as built.
+- Update a diagram when its structure changes.
+- Prefer a few accurate diagrams to many repeated ones.
 
-- Diagrams must reflect actual implementation.
-- Do not invent components or data flows.
-- Do not show planned functionality as implemented.
-- Update diagrams when their underlying structure changes.
-- Prefer a few accurate diagrams over many redundant ones.
+## DA-4 Documentation workflow
+After each meaningful coding session:
+1. Read the real code changes.
+2. Decide if you made an important decision. If yes, update `DECISIONS.md`.
+3. Check if architecture, data flows, APIs, or database structure changed.
+4. Update `ARCHITECTURE.md` to match the current code.
+5. Check that the diagrams are still correct.
+6. Keep historical content.
+7. Read the documentation diff.
 
-## 4. Mandatory Documentation Workflow
+If the architecture did not change, check that the documents are still correct. Do not rewrite them without need.
 
-After every meaningful coding session:
+## DA-5 Quality rules
+Documentation must be:
+- accurate
+- short but complete
+- clear to developers
+- consistent with the code
+- free of invented details
 
-1. Review the actual code changes.
-2. Identify whether meaningful engineering decisions were made.
-3. Update `DECISIONS.md` when necessary.
-4. Inspect whether the architecture, component relationships, data flows, APIs, or database structures changed.
-5. Update `ARCHITECTURE.md` to reflect the current implementation.
-6. Verify that relevant diagrams remain accurate.
-7. Preserve historical decisions and documentation.
-8. Review the documentation diff.
+Label each feature as one of: Implemented, Partially implemented, Planned, Deprecated. Write known limitations separately.
 
-If no architecture change occurred, verify that the existing documentation remains accurate instead of rewriting it unnecessarily.
-
-## 5. Documentation Quality Standards
-
-All documentation must be:
-
-- Accurate.
-- Concise but sufficiently detailed.
-- Understandable to developers.
-- Consistent with the actual code.
-- Updated when relevant changes occur.
-- Free from invented implementation details.
-
-Clearly distinguish:
-
-- Implemented functionality.
-- Partially implemented functionality.
-- Planned functionality.
-- Deprecated functionality.
-- Known limitations.
-
-## 6. Developer Understanding
-
-When explaining a component or engineering decision, answer these questions where relevant:
-
+## DA-6 Explain a component
+When you explain a component or decision, answer these questions:
 1. What does it do?
 2. Why does it exist?
 3. How does it work?
-4. Which components does it interact with?
+4. Which components does it use?
 5. What data does it receive and produce?
 6. What happens when it fails?
-7. What could break if it is modified?
+7. What can break if you change it?
 8. What alternatives exist?
-
-The goal is to help developers understand the system's design and reasoning without needing to read the entire codebase.

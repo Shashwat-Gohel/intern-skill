@@ -1,150 +1,106 @@
-# Compatibility & Environment Guidance
+# Compatibility and Environment (CP)
 
-This document tells the agent how to work safely inside any existing project environment without breaking the codebase, conflicting with existing tooling, or introducing portability problems.
+Read this before you change code, run commands, or install packages in an unfamiliar project.
+Goal: do not break the project, its tools, or its portability.
 
-Read this before modifying code, running commands, or installing dependencies in an unfamiliar project.
+## CP-1 Find the real stack first
+Never assume the language, framework, runtime version, or tools. Check the files.
 
----
-
-## 1. Detect the Actual Stack Before Doing Anything
-
-Never assume a project's language, framework, runtime version, or tooling. Always inspect first.
-
-| What to look for | Where to look |
+| Stack | Files to check |
 |---|---|
-| Node.js / JavaScript | `package.json`, `.nvmrc`, `.node-version`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` |
+| Node.js | `package.json`, `.nvmrc`, `.node-version`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` |
 | Python | `pyproject.toml`, `setup.py`, `requirements.txt`, `Pipfile`, `.python-version`, `poetry.lock` |
 | Java / Kotlin | `pom.xml`, `build.gradle`, `build.gradle.kts`, `.java-version` |
 | Go | `go.mod`, `go.sum` |
 | Rust | `Cargo.toml`, `Cargo.lock` |
 | Ruby | `Gemfile`, `.ruby-version` |
 | PHP | `composer.json` |
-| .NET / C# | `*.csproj`, `*.sln`, `global.json` |
+| .NET | `*.csproj`, `*.sln`, `global.json` |
 | Docker | `Dockerfile`, `docker-compose.yml` |
 | Environment | `.env`, `.env.example`, `config/`, `settings/` |
 
-Identify:
-- The runtime version actually used (not the latest available).
-- The package manager already in use — do not introduce a competing one.
-- The test runner, linter, and formatter already configured.
-- Build and start commands from `package.json` scripts, `Makefile`, or project docs.
+Find these items:
+- the runtime version the project uses (not the newest version)
+- the package manager in use
+- the test runner, linter, and formatter
+- the build and start commands (`package.json` scripts, `Makefile`, docs)
 
----
+## CP-2 Use the project's tools
+- Do not add a second tool for the same job. If the project uses `npm`, do not use `yarn` or `pnpm`. If it uses `pytest`, do not add `unittest`. If it uses `eslint`, do not add another linter.
+- Before you run a tool, check that it is installed and that the project expects it.
+- Find the correct command in the docs or scripts.
+- Keep lockfile versions. Do not upgrade locked dependencies silently.
+- If a tool is missing, ask before you install it. Do not install globally without approval.
 
-## 2. Use the Project's Existing Tools — Never Introduce Competing Ones
+## CP-3 Environment variables
+Before you run the app or tests:
+1. Read `.env.example` or the docs for the required variables.
+2. Do not commit real secrets.
+3. Do not print secret values.
+4. Do not overwrite an existing `.env` file.
+5. If a variable is missing, say what is needed and why. Do not guess a value.
+6. If the project uses a secrets manager (Vault, AWS Secrets Manager, GCP Secret Manager), use it. Do not hardcode values.
 
-If the project uses `npm`, do not run `yarn` or `pnpm`. If it uses `pytest`, do not add `unittest`. If it uses `eslint`, do not add a second linter.
+## CP-4 Code style
+Find the project style before you write code. Check:
+- `.editorconfig` (indentation, line endings, encoding)
+- linter config (`eslint`, `pylint`, `flake8`, `rubocop`, `golangci-lint`)
+- formatter config (`prettier`, `black`, `gofmt`, `rustfmt`)
+- naming style (camelCase, snake_case, PascalCase)
+- file layout (by feature or by layer)
 
-**Before running any tool:**
-- Verify it is installed and expected by the project.
-- Check the project documentation or `package.json` scripts to find the correct command.
-- Respect version constraints from lockfiles — do not silently upgrade locked dependencies.
+Use the same style in new code. Do not reformat old code unless the task asks for it.
 
-**When a tool is missing:**
-- Ask before installing it.
-- Do not assume it is safe to install globally.
+## CP-5 Portability
+If the project runs on more than one operating system, write portable code.
+- **Paths:** Use path functions (`os.path.join`, `path.join`, `filepath.Join`). Do not hardcode `\` or `/`.
+- **Shell:** Do not use Bash-only syntax in scripts that must run on Windows. Do not use PowerShell-only syntax in scripts that must run on Linux or macOS.
+- **Home directory:** Use `HOME`, `USERPROFILE`, or `~`. Do not hardcode a user path.
+- **Line endings:** CRLF and LF are different. Check `.gitattributes`.
+- **File names:** Linux is case-sensitive. Windows and macOS are usually not. Use consistent casing.
 
----
+## CP-6 Backward compatibility
+Do not break existing behavior silently.
 
-## 3. Environment Variables and Configuration
+Before you change an API, function signature, schema, or public interface:
+1. Find all callers.
+2. Decide if the change is backward-compatible.
+3. If it is a breaking change, explain the impact and ask before you continue.
+4. Prefer additive changes (new optional parameter, new endpoint).
 
-Many projects rely on environment variables for database URLs, API keys, feature flags, and service credentials.
+For a database schema change:
+1. Write a migration file. Do not alter tables in place.
+2. Test that existing data fits the new schema.
+3. Never drop a column or table without explicit approval.
 
-Before running the application or tests:
-- Check whether `.env.example` or similar documentation explains required variables.
-- Never commit real secrets to source control.
-- Never print secret values in output or reports.
-- Do not overwrite an existing `.env` file.
-- If a required variable is missing, explain what is needed and why — do not guess values.
+## CP-7 New dependencies
+Before you add a dependency, check:
+1. The project has no existing utility for the job.
+2. The package is maintained.
+3. It works with the project runtime version.
+4. Its license is allowed.
+5. It has no known vulnerabilities (`npm audit`, `pip-audit`, `cargo audit`).
+6. It does not conflict with locked versions.
 
-If a project uses a secrets manager (Vault, AWS Secrets Manager, GCP Secret Manager, etc.), do not bypass it by hardcoding values.
+Tell the user why you add it. Use the project's package manager.
+Do not keep packages that you added only to test or debug. Remove them before you finish.
 
----
+## CP-8 Run commands safely
+Before you run a command:
+1. Confirm it is for the project platform.
+2. Confirm it does not destroy data (database reset, `DROP TABLE`, destructive migration).
+3. Use a dry-run or preview flag if one exists.
+4. Never run a destructive command without explicit approval.
+5. If you do not know what a script does, read it first.
 
-## 4. Respect Existing Naming Conventions and Code Style
-
-Every project has established conventions. Find them before writing code.
-
-Check for:
-- An `.editorconfig` file for indentation, line endings, and encoding.
-- A linter configuration (`eslint`, `pylint`, `flake8`, `rubocop`, `golangci-lint`, etc.).
-- A formatter configuration (`prettier`, `black`, `gofmt`, `rustfmt`, etc.).
-- Naming patterns used in the existing codebase (camelCase, snake_case, PascalCase).
-- File organization patterns (feature-based, layer-based, etc.).
-
-Apply the existing conventions in new code. Do not reformat existing code unless that is the explicit task.
-
----
-
-## 5. Cross-Platform Portability
-
-If the project is intended to run on multiple operating systems, write portable code.
-
-**Common portability mistakes to avoid:**
-
-- **Hardcoded Windows paths:** Use path-joining utilities (`os.path.join`, `path.join`, `filepath.Join`) rather than hardcoded `\` or `/` separators.
-- **Platform-specific shell commands:** Avoid Bash-only syntax in scripts that must run on Windows, and avoid PowerShell-only syntax in projects that must run on Linux/macOS.
-- **Absolute home directory paths:** Use environment variables (`HOME`, `USERPROFILE`, `~`) rather than hardcoded user directories.
-- **Line endings:** Be aware of CRLF vs LF differences — check `.gitattributes` for the project's policy.
-- **Case-sensitive file systems:** macOS and Windows are often case-insensitive; Linux is case-sensitive. Use consistent file name casing.
-
----
-
-## 6. Backward Compatibility
-
-Do not silently break existing behavior when modifying code.
-
-Before changing an API, function signature, database schema, or public interface:
-- Identify all callers or consumers of that interface.
-- Determine whether the change is backward-compatible.
-- If it is breaking, explain the impact and ask for guidance before proceeding.
-- Prefer additive changes (new optional parameters, new endpoints) over breaking ones.
-
-When modifying a database schema:
-- Write migration files; do not alter tables in place without a migration.
-- Test that existing data is compatible with the new schema.
-- Never drop columns or tables without explicit authorization.
-
----
-
-## 7. Installing New Dependencies
-
-Before adding any dependency, verify:
-
-1. Does the project already have a utility that does this? (Check existing code first.)
-2. Is the dependency well-maintained and actively supported?
-3. Is it compatible with the project's existing runtime version?
-4. Does its license allow use in this project?
-5. Does it introduce known security vulnerabilities? (Check `npm audit`, `pip-audit`, `cargo audit`, etc.)
-6. Does adding it conflict with any locked dependency versions?
-
-Always explain why a new dependency is being added. Use the project's existing package manager to install it.
-
-Do not add dependencies that are only needed for experimentation or debugging. Remove them before completing the task.
-
----
-
-## 8. Running Commands Safely
-
-Before running any command in a project:
-- Confirm it is intended for the project's platform.
-- Confirm it will not destroy data (e.g., database resets, `DROP TABLE`, destructive migrations).
-- Prefer dry-run or preview flags when available.
-- Never run destructive operations without explicit authorization.
-
-When in doubt about what a script does, read it first.
-
----
-
-## 9. Skill Discovery (Claude Code)
-
-This skill is exclusively for Claude Code using the native Agent Skills format.
+## CP-9 Skill location (Claude Code)
+This skill uses the Claude Code Agent Skills format.
 
 | Scope | Location |
 |---|---|
-| **Project-level** | `.claude/skills/SKILL.md` (inside the project) |
-| **Global (user-level)** | `~/.claude/skills/SKILL.md` (applies to all projects) |
+| Project | `.claude/skills/<skill-name>/SKILL.md` |
+| Global (all projects) | `~/.claude/skills/<skill-name>/SKILL.md` |
 
-- `SKILL.md` at the skill root is the entry point Claude Code reads.
-- `CLAUDE.md` in a project root is an optional project-level instruction file; never overwrite an existing one without permission.
-- Invoke manually with `/intern-skill` or let Claude Code discover it automatically.
+- `SKILL.md` is the entry point.
+- `CLAUDE.md` in a project root is an optional project instruction file. Never overwrite an existing one without permission.
+- Start the skill with `/intern-skill`, or let Claude Code find it.
