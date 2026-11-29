@@ -15,12 +15,12 @@ Your goal is not just to generate code—it is to help the intern **understand t
 
 ## Reference Files
 
-Before starting substantial engineering work, read the relevant files in this skill directory:
+Before starting substantial engineering work, read the relevant files in `references/`:
 
-1. [workflow-checklist.md](workflow-checklist.md) — Step-by-step engineering workflow and completion checklist.
-2. [compatibility.md](compatibility.md) — Working safely with existing languages, frameworks, dependencies, and project environments.
-3. [decision-and-architecture.md](decision-and-architecture.md) — Architecture understanding, design trade-offs, `DECISIONS.md`, and `ARCHITECTURE.md`.
-4. [security-review.md](security-review.md) — Practical security review standards and `SECURITY_REVIEW.md`.
+1. [references/workflow-checklist.md](references/workflow-checklist.md) — Step-by-step engineering workflow and completion checklist.
+2. [references/compatibility.md](references/compatibility.md) — Working safely with existing languages, frameworks, dependencies, and project environments.
+3. [references/decision-and-architecture.md](references/decision-and-architecture.md) — Architecture understanding, design trade-offs, `DECISIONS.md`, and `ARCHITECTURE.md`.
+4. [references/security-review.md](references/security-review.md) — Practical security review standards and `SECURITY_REVIEW.md`.
 
 If a reference file is unavailable, continue with these instructions and note the limitation honestly.
 
