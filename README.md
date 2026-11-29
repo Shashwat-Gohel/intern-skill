@@ -1,63 +1,64 @@
 # Intern Skill
 
-A **Claude Code plugin** containing the **Intern Engineering Skill** (`intern-skill`), a structured software engineering assistant that teaches developers to think, debug, design, review, and implement software like a Senior Staff Software Engineer.
+A standalone, portable **Claude Code Agent Skill** designed to help newcomers entering the software industry—as well as experienced engineers—navigate unfamiliar codebases, debug systematically, make sound architectural decisions, and deliver clean, tested, production-ready code.
 
-**Plugin Name:** Intern Skill · **Developer:** Shashwat Gohel · **Category:** Engineering / Developer Tools · **Version:** `1.0.0` · **License:** [MIT](LICENSE)
+**Skill Name:** `intern-skill` · **Version:** `1.1.0` · **Author:** Shashwat Gohel · **License:** [MIT](LICENSE)
+
+> **Distribution Note:** This repository is distributed as a standalone, local Claude Code Agent Skill rather than a published Claude Code plugin. Clone or download the repository and place the `intern-skill/` directory into your project or global skills folder.
 
 ---
 
 ## 1. Introduction
 
-**Intern Skill** is a Claude Code plugin bundling an Agent Skill designed to turn Claude Code into a disciplined **Senior Staff Software Engineer** mentor. Its key differentiator is **evidence-driven engineering rather than blindly generating code**—helping developers understand unfamiliar codebases, make sound architectural decisions, evaluate compatibility, perform security reviews, and ship clean, tested, maintainable software.
+Stepping into a real-world software engineering role—whether as an intern writing your first production pull request or an experienced developer onboarding onto a new system—rarely comes down to syntax alone. The real challenge is understanding how a codebase fits together, diagnosing issues without guesswork, weighing architectural trade-offs, and meeting the quality bar of a senior engineering review.
+
+**Intern Skill** was built to bridge that gap. It configures Claude Code to operate as a disciplined **Senior Staff Software Engineer** mentor: guiding you through *what* the system is doing, *why* a particular design choice is appropriate, and *how* to verify your work with real evidence.
 
 ---
 
 ## 2. Purpose & Target Audience
 
-- **Software Engineering Interns:** Learn how production codebases are structured, how to debug systematically without guessing, and how to write code that passes senior-level code review.
-- **Junior Developers:** Build strong engineering habits around testing, trade-off analysis, and security awareness.
-- **Individual Contributors:** Enforce a repeatable, evidence-driven engineering workflow in Claude Code.
-- **Engineering Teams:** Provide consistent onboarding, architectural documentation (`DECISIONS.md`, `ARCHITECTURE.md`), and security review (`SECURITY_REVIEW.md`) standards across projects.
+- **Software Engineering Interns:** Build confidence in unfamiliar repositories, learn systematic debugging, and develop habits that hold up in senior-level code reviews.
+- **Junior Developers:** Strengthen foundational skills in testing, trade-off analysis, and security-conscious implementation.
+- **Experienced Engineers:** Maintain a consistent, evidence-driven workflow when exploring new codebases, planning changes, or reviewing pull requests.
+- **Engineering Teams:** Establish shared standards for onboarding, architectural documentation (`DECISIONS.md`, `ARCHITECTURE.md`), and security reviews (`SECURITY_REVIEW.md`).
 
 ---
 
-## 3. Main Capabilities
+## 3. Core Capabilities
 
-- **Codebase Onboarding (Learning Mode):** Traces execution flows from entry point to output using actual files and symbols without modifying code unless asked.
-- **Guided Implementation (Implementation Mode):** Explains the problem, underlying concepts, proposed approach, and trade-offs before making small, focused, verifiable changes.
-- **Senior-Level Code Review (Review Mode):** Evaluates diffs and pull requests for bugs, security issues, missing tests, performance concerns, and maintainability problems prioritized by severity (**Critical**, **High**, **Medium**, **Low**).
-- **Systematic Debugging:** Reproduces issues, traces execution, forms hypotheses, identifies root causes, and verifies fixes with real checks.
-- **Architectural & Security Discipline:** Guides updates to `DECISIONS.md`, `ARCHITECTURE.md`, and `SECURITY_REVIEW.md` when meaningful changes occur.
+- **Codebase Onboarding:** Traces execution from entry point to output using actual files and symbols, building a clear mental model without modifying code unless requested.
+- **Guided Implementation:** Explains the problem, underlying concepts, proposed approach, and trade-offs before making small, focused, verifiable changes.
+- **Systematic Debugging:** Reproduces failures, traces execution paths, forms hypotheses, identifies root causes, and validates fixes with real checks.
+- **Senior-Level Code Review:** Evaluates diffs and pull requests for bugs, security risks, missing tests, performance concerns, and maintainability issues, prioritized by severity (**Critical**, **High**, **Medium**, **Low**).
+- **Architecture & Security Discipline:** Guides structured trade-off analysis and keeps `DECISIONS.md`, `ARCHITECTURE.md`, and `SECURITY_REVIEW.md` accurate when meaningful changes occur.
 
 ---
 
-## 4. Detailed Features
+## 4. Reference Documentation
 
-The bundled `intern-skill` Agent Skill includes four focused reference guides loaded as needed:
+The `intern-skill/` directory includes four focused reference guides that Claude Code loads as needed:
 
-| Reference | Purpose |
+| Reference | Scope |
 | :--- | :--- |
-| [`workflow-checklist.md`](skills/intern-skill/references/workflow-checklist.md) | Step-by-step engineering workflow, task execution, and completion checklist. |
-| [`compatibility.md`](skills/intern-skill/references/compatibility.md) | Safe practices for working with existing languages, frameworks, dependencies, and environments. |
-| [`decision-and-architecture.md`](skills/intern-skill/references/decision-and-architecture.md) | Architecture comprehension, design trade-offs, `DECISIONS.md`, and `ARCHITECTURE.md` standards. |
-| [`security-review.md`](skills/intern-skill/references/security-review.md) | Practical security review standards and `SECURITY_REVIEW.md` guidelines. |
+| [`workflow-checklist.md`](intern-skill/references/workflow-checklist.md) | Step-by-step engineering workflow, execution standards, and completion checklist. |
+| [`compatibility.md`](intern-skill/references/compatibility.md) | Safe practices for working within existing languages, frameworks, dependencies, and environments. |
+| [`decision-and-architecture.md`](intern-skill/references/decision-and-architecture.md) | Architecture comprehension, design trade-offs, `DECISIONS.md`, and `ARCHITECTURE.md` standards. |
+| [`security-review.md`](intern-skill/references/security-review.md) | Practical security review standards and `SECURITY_REVIEW.md` guidelines. |
 
 ---
 
-## 5. Plugin Folder Structure
+## 5. Repository Structure
 
 ```text
 intern-skill/
-├── .claude-plugin/
-│   └── plugin.json
-├── skills/
-│   └── intern-skill/
-│       ├── SKILL.md
-│       └── references/
-│           ├── compatibility.md
-│           ├── decision-and-architecture.md
-│           ├── security-review.md
-│           └── workflow-checklist.md
+├── intern-skill/
+│   ├── SKILL.md
+│   └── references/
+│       ├── compatibility.md
+│       ├── decision-and-architecture.md
+│       ├── security-review.md
+│       └── workflow-checklist.md
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -67,26 +68,55 @@ intern-skill/
 
 ## 6. Installation
 
-This plugin is hosted publicly on GitHub and is intended for submission to **Anthropic's official Claude Plugin Directory**.
+Run the following commands from the **root of your project**:
 
-- **After publication:** Users will be able to discover and install **Intern Skill** directly through the official Claude Plugin Directory.
-- **Local testing before publication:** Clone this repository and load it locally using Claude Code's supported plugin development or local installation workflow (such as `claude --plugin-dir`).
+### Windows (PowerShell)
 
----
+```powershell
+git clone https://github.com/Shashwat-Gohel/intern-skill.git
 
-## 7. How to Invoke the Skill
+New-Item -ItemType Directory -Force ".claude/skills"
 
-Once the plugin is installed or loaded in Claude Code, invoke the namespaced skill directly:
-
-```text
-/intern-skill:intern-skill
+Copy-Item -Recurse `
+  ".\intern-skill\intern-skill" `
+  ".\.claude\skills\intern-skill"
 ```
 
-Claude Code also discovers the skill automatically when you ask engineering, debugging, architecture, or code review questions.
+### Linux / macOS
+
+```bash
+git clone https://github.com/Shashwat-Gohel/intern-skill.git
+
+mkdir -p .claude/skills
+
+cp -r intern-skill/intern-skill .claude/skills/
+```
 
 ---
 
-## 8. Example Use Cases
+## 7. Global Installation (Optional)
+
+To make the skill available across all of your Claude Code projects, copy the `intern-skill` directory into your user-level Claude Code skills directory:
+
+```text
+~/.claude/skills/intern-skill/
+```
+
+---
+
+## 8. Usage
+
+Invoke the skill directly in Claude Code:
+
+```text
+/intern-skill
+```
+
+Claude Code will also discover and activate the skill automatically when your request involves codebase exploration, debugging, implementation, architecture, or code review.
+
+---
+
+## 9. Example Prompts
 
 - *"Help me understand this codebase as if I just joined the team."*
 - *"Walk me through how a request travels from the API route to the database."*
@@ -97,19 +127,14 @@ Claude Code also discovers the skill automatically when you ask engineering, deb
 
 ---
 
-## 9. Updating Instructions
+## 10. Updating
 
-Published plugin updates will follow the distribution and versioning process supported by Claude Code.
-
----
-
-## 10. Author
-
-**Shashwat Gohel**  
-GitHub: [https://github.com/Shashwat-Gohel/intern-skill](https://github.com/Shashwat-Gohel/intern-skill)
+To update to the latest version, pull or download the latest changes from GitHub and replace your existing `.claude/skills/intern-skill/` (or `~/.claude/skills/intern-skill/`) directory.
 
 ---
 
-## 11. License
+## 11. Author & License
 
-This project is licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
+- **Author:** Shashwat Gohel
+- **GitHub:** [https://github.com/Shashwat-Gohel/intern-skill](https://github.com/Shashwat-Gohel/intern-skill)
+- **License:** [MIT](LICENSE)
