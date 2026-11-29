@@ -88,7 +88,7 @@ Follow these principles throughout implementation:
 - Validate untrusted input.
 - Protect sensitive information.
 - Enforce authorization on the server side.
-- Follow `references/security-review.md`.
+- Follow `security-review.md`.
 
 ## 5. Testing and Verification
 
@@ -137,7 +137,7 @@ Maintain the following project-level documents:
 - `ARCHITECTURE.md`
 - `SECURITY_REVIEW.md`
 
-Follow `references/decision-and-architecture.md` and `references/security-review.md`.
+Follow `decision-and-architecture.md` and `security-review.md`.
 
 After every meaningful coding session:
 

@@ -1,4 +1,4 @@
-# Shashwat Engineering Skill
+# Intern Skill
 
 A **Claude Code** engineering mentor skill for software engineering interns.
 
@@ -10,7 +10,7 @@ A **Claude Code** engineering mentor skill for software engineering interns.
 
 When you start a software engineering internship, the hardest part isn't writing syntax—it's understanding an unfamiliar codebase, debugging without guessing, writing clean tests, and shipping code a senior engineer would approve.
 
-**Shashwat Engineering Skill** turns Claude Code into a disciplined senior engineering mentor that helps you:
+**Intern Skill** turns Claude Code into a disciplined senior engineering mentor that helps you:
 
 - Understand unfamiliar repositories, architecture, and request flows.
 - Learn engineering concepts and trade-offs while implementing features.
@@ -29,20 +29,11 @@ No installer scripts or setup steps are required. Place this repository directly
 Clone directly into your project's `.claude/skills/` folder:
 
 ```powershell
-git clone https://github.com/Shashwat-Gohel/shashwat-engineering-skill.git
-cd shashwat-engineering-skill
-```
-
-Open the cloned folder directly in **Claude Code**—it already includes `.claude/skills/shashwat-engineering-skill/` and `CLAUDE.md`.
-
-Or copy `.claude/skills/shashwat-engineering-skill/` into an existing project:
-
-```powershell
 cd C:\Path\To\MyProject
-git clone https://github.com/Shashwat-Gohel/shashwat-engineering-skill.git .tmp-skill
-Copy-Item -Recurse .tmp-skill\.claude\skills\shashwat-engineering-skill .claude\skills\shashwat-engineering-skill
-Remove-Item -Recurse -Force .tmp-skill
+git clone https://github.com/Shashwat-Gohel/intern-skill.git .claude\skills
 ```
+
+The skill is immediately discoverable by Claude Code. No additional setup required.
 
 ### Option 2: Download ZIP Manually
 
@@ -50,25 +41,27 @@ Remove-Item -Recurse -Force .tmp-skill
 2. Extract it so the files sit at:
 
 ```text
-shashwat-engineering-skill/
-├── .claude/
-│   └── skills/
-│       └── shashwat-engineering-skill/
-│           ├── SKILL.md
-│           └── references/
-│               ├── compatibility.md
-│               ├── decision-and-architecture.md
-│               ├── security-review.md
-│               └── workflow-checklist.md
-├── CLAUDE.md
-└── README.md
+MyProject/
+└── .claude/
+    └── skills/
+        ├── SKILL.md
+        ├── compatibility.md
+        ├── decision-and-architecture.md
+        ├── security-review.md
+        └── workflow-checklist.md
 ```
 
 ### Option 3: Global Installation (All Projects)
 
 Clone into your user-level Claude Code skills directory:
 
-Copy `.claude/skills/shashwat-engineering-skill/` into `~/.claude/skills/shashwat-engineering-skill/`.
+```powershell
+# Windows
+git clone https://github.com/Shashwat-Gohel/intern-skill.git "$env:USERPROFILE\.claude\skills"
+
+# macOS / Linux
+git clone https://github.com/Shashwat-Gohel/intern-skill.git ~/.claude/skills
+```
 
 ---
 
@@ -77,7 +70,7 @@ Copy `.claude/skills/shashwat-engineering-skill/` into `~/.claude/skills/shashwa
 Restart or reload Claude Code after placing the folder, then invoke the skill with:
 
 ```text
-/shashwat-engineering-skill
+/intern-skill
 ```
 
 Claude Code can also discover and load it automatically when you ask engineering questions.
@@ -102,11 +95,11 @@ Claude Code can also discover and load it automatically when you ask engineering
 Pull the latest changes inside the skill directory:
 
 ```powershell
-cd .claude/skills/shashwat-engineering-skill
+cd .claude\skills
 git pull origin main
 ```
 
-(Or inside `~/.claude/skills/shashwat-engineering-skill` for global installations.)
+(Or inside `~/.claude/skills` for global installations.)
 
 ---
 
