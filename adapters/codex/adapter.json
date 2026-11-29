@@ -1,0 +1,10 @@
+{
+  "id": "codex",
+  "display_name": "OpenAI Codex",
+  "project_skill_dir": ".agents\\skills\\shashwat-engineering-skill",
+  "global_skill_dir": ".agents\\skills\\shashwat-engineering-skill",
+  "project_instruction_file": "AGENTS.md",
+  "global_instruction_file": ".codex\\AGENTS.md",
+  "invocation": "$shashwat-engineering-skill",
+  "discovery_status": "inferred"
+}

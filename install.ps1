@@ -3,6 +3,9 @@ param(
     [ValidateSet("Global", "Project", "Both")]
     [string]$Scope = "Global",
 
+    [ValidateSet("Claude", "Antigravity", "Codex", "All")]
+    [string]$Agent = "All",
+
     [string]$ProjectPath,
 
     [switch]$Force,
@@ -16,7 +19,9 @@ $ErrorActionPreference = "Stop"
 $SkillName = "shashwat-engineering-skill"
 $MarkerStart = "<!-- BEGIN SHASHWAT-ENGINEERING-SKILL -->"
 $MarkerEnd = "<!-- END SHASHWAT-ENGINEERING-SKILL -->"
-$SourceSkill = Join-Path $PSScriptRoot "."
+$SourceSkill = (Resolve-Path -LiteralPath $PSScriptRoot).Path
+
+. (Join-Path $SourceSkill "adapter-lib.ps1")
 
 function Write-Status([string]$Message) {
     Write-Host "[shashwat-skill] $Message" -ForegroundColor Cyan
@@ -40,8 +45,7 @@ function Resolve-ValidatedProjectPath([string]$Path) {
 }
 
 function Install-SkillCopy([string]$Destination) {
-    $source = (Resolve-Path -LiteralPath $SourceSkill).Path
-    $sourceManifest = Join-Path $source "SKILL.md"
+    $sourceManifest = Join-Path $SourceSkill "SKILL.md"
     if (-not (Test-Path -LiteralPath $sourceManifest -PathType Leaf)) {
         throw "Source SKILL.md not found at: $sourceManifest"
     }
@@ -71,10 +75,10 @@ function Install-SkillCopy([string]$Destination) {
     try {
         New-Item -ItemType Directory -Path $staging -Force | Out-Null
 
-        # Stage the skill payload first so a copy failure never breaks an existing install.
+        # Stage the canonical skill payload first so a copy failure never breaks an existing install.
         Copy-Item -LiteralPath $sourceManifest -Destination $staging -Force
         foreach ($folder in @("references", "scripts", "assets", "examples")) {
-            $from = Join-Path $source $folder
+            $from = Join-Path $SourceSkill $folder
             if (Test-Path -LiteralPath $from) {
                 Copy-Item -LiteralPath $from -Destination $staging -Recurse -Force
             }
@@ -178,8 +182,7 @@ function Add-UserPathEntry([string]$BinDir) {
 }
 
 function Install-CliCommand([string]$TargetHome) {
-    $source = (Resolve-Path -LiteralPath $SourceSkill).Path
-    $cliScript = Join-Path $source "intern-skill.ps1"
+    $cliScript = Join-Path $SourceSkill "intern-skill.ps1"
     if (-not (Test-Path -LiteralPath $cliScript -PathType Leaf)) {
         throw "intern-skill.ps1 not found at: $cliScript"
     }
@@ -189,7 +192,9 @@ function Install-CliCommand([string]$TargetHome) {
     $binDir = Join-Path $cliRoot "bin"
 
     Install-SkillCopy $payloadDir
-    Copy-Item -LiteralPath (Join-Path $source "install.ps1") -Destination (Join-Path $payloadDir "install.ps1") -Force
+    Copy-Item -LiteralPath (Join-Path $SourceSkill "install.ps1") -Destination (Join-Path $payloadDir "install.ps1") -Force
+    Copy-Item -LiteralPath (Join-Path $SourceSkill "adapter-lib.ps1") -Destination (Join-Path $payloadDir "adapter-lib.ps1") -Force
+    Copy-Item -LiteralPath (Join-Path $SourceSkill "adapters") -Destination $payloadDir -Recurse -Force
 
     if (-not (Test-Path -LiteralPath $binDir)) {
         New-Item -ItemType Directory -Path $binDir -Force | Out-Null
@@ -207,51 +212,56 @@ function Install-CliCommand([string]$TargetHome) {
     }
 }
 
-function Install-Global([string]$TargetHome) {
-    $codexSkill = Join-Path $TargetHome ".agents\skills\$SkillName"
-    $claudeSkill = Join-Path $TargetHome ".claude\skills\$SkillName"
-    $antigravitySkill = Join-Path $TargetHome ".gemini\config\skills\$SkillName"
+function Install-Global([string]$TargetHome, [object[]]$SelectedAdapters) {
+    $cliRoot = Join-Path $TargetHome ".shashwat-skill"
+    $globalOwnership = Get-OwnershipFilePath -BaseDir $cliRoot
 
-    Install-SkillCopy $codexSkill
-    Install-SkillCopy $claudeSkill
-    Install-SkillCopy $antigravitySkill
+    foreach ($adapter in $SelectedAdapters) {
+        $skillDest = Join-Path $TargetHome $adapter.global_skill_dir
+        $instDest = Join-Path $TargetHome $adapter.global_instruction_file
 
-    # User-level instruction entry points. Each file is updated idempotently.
-    Add-ManagedInstruction (Join-Path $TargetHome ".codex\AGENTS.md") (Join-Path $codexSkill "SKILL.md") "Codex"
-    Add-ManagedInstruction (Join-Path $TargetHome ".claude\CLAUDE.md") (Join-Path $claudeSkill "SKILL.md") "Claude Code"
-    Add-ManagedInstruction (Join-Path $TargetHome ".gemini\GEMINI.md") (Join-Path $antigravitySkill "SKILL.md") "Antigravity"
+        Install-SkillCopy $skillDest
+        Add-ManagedInstruction $instDest (Join-Path $skillDest "SKILL.md") $adapter.display_name
+        Add-PathOwner -OwnershipFilePath $globalOwnership -TargetKey "global-cli" -OwnerId $adapter.id
+    }
 
-    $sourceCli = Join-Path (Resolve-Path -LiteralPath $SourceSkill).Path "intern-skill.ps1"
+    $sourceCli = Join-Path $SourceSkill "intern-skill.ps1"
     if (Test-Path -LiteralPath $sourceCli -PathType Leaf) {
         Install-CliCommand $TargetHome
     }
 }
 
-function Install-Project([string]$ResolvedProject) {
-    $agentsSkill = Join-Path $ResolvedProject ".agents\skills\$SkillName"
-    $claudeSkill = Join-Path $ResolvedProject ".claude\skills\$SkillName"
+function Install-Project([string]$ResolvedProject, [object[]]$SelectedAdapters) {
+    $projectOwnership = Get-OwnershipFilePath -BaseDir $ResolvedProject
 
-    Install-SkillCopy $agentsSkill
-    Install-SkillCopy $claudeSkill
+    foreach ($adapter in $SelectedAdapters) {
+        $skillDest = Join-Path $ResolvedProject $adapter.project_skill_dir
+        $instDest = Join-Path $ResolvedProject $adapter.project_instruction_file
+        $relSkillManifest = Join-Path $adapter.project_skill_dir "SKILL.md"
 
-    Add-ManagedInstruction (Join-Path $ResolvedProject "AGENTS.md") (Join-Path ".agents\skills\$SkillName" "SKILL.md") "Codex / Antigravity"
-    Add-ManagedInstruction (Join-Path $ResolvedProject "CLAUDE.md") (Join-Path ".claude\skills\$SkillName" "SKILL.md") "Claude Code"
-    Add-ManagedInstruction (Join-Path $ResolvedProject "GEMINI.md") (Join-Path ".agents\skills\$SkillName" "SKILL.md") "Antigravity"
+        Install-SkillCopy $skillDest
+        Add-ManagedInstruction $instDest $relSkillManifest $adapter.display_name
+        Add-PathOwner -OwnershipFilePath $projectOwnership -TargetKey $adapter.project_skill_dir -OwnerId $adapter.id
+    }
 }
+
+# Validate all inputs before making any filesystem changes.
+$selectedAdapters = @(Get-SkillAdapters -Agent $Agent -AdaptersRoot (Join-Path $SourceSkill "adapters"))
+$skillVersion = Get-CanonicalSkillVersion -SkillManifestPath (Join-Path $SourceSkill "SKILL.md")
 
 $resolvedProjectPath = $null
 if ($Scope -in @("Project", "Both")) {
     $resolvedProjectPath = Resolve-ValidatedProjectPath $ProjectPath
 }
 
-Write-Status "Starting installation (scope: $Scope)"
+Write-Status "Starting installation (version: $skillVersion, scope: $Scope, agent: $Agent)"
 
 if ($Scope -in @("Global", "Both")) {
-    Install-Global $UserHome
+    Install-Global $UserHome $selectedAdapters
 }
 
 if ($Scope -in @("Project", "Both")) {
-    Install-Project $resolvedProjectPath
+    Install-Project $resolvedProjectPath $selectedAdapters
 }
 
 Write-Status "Installation completed."

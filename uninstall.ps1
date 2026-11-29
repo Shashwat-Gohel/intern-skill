@@ -3,6 +3,9 @@ param(
     [ValidateSet("Global", "Project", "Both")]
     [string]$Scope = "Global",
 
+    [ValidateSet("Claude", "Antigravity", "Codex", "All")]
+    [string]$Agent = "All",
+
     [string]$ProjectPath,
 
     [string]$UserHome = $HOME,
@@ -11,9 +14,11 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$SkillName = "shashwat-engineering-skill"
 $MarkerStart = "<!-- BEGIN SHASHWAT-ENGINEERING-SKILL -->"
 $MarkerEnd = "<!-- END SHASHWAT-ENGINEERING-SKILL -->"
+$SourceSkill = (Resolve-Path -LiteralPath $PSScriptRoot).Path
+
+. (Join-Path $SourceSkill "adapter-lib.ps1")
 
 function Resolve-ValidatedProjectPath([string]$Path) {
     if ([string]::IsNullOrWhiteSpace($Path)) {
@@ -71,32 +76,56 @@ function Remove-UserPathEntry([string]$BinDir) {
     }
 }
 
+$selectedAdapters = @(Get-SkillAdapters -Agent $Agent -AdaptersRoot (Join-Path $SourceSkill "adapters"))
+
 $resolvedProjectPath = $null
 if ($Scope -in @("Project", "Both")) {
     $resolvedProjectPath = Resolve-ValidatedProjectPath $ProjectPath
 }
 
 if ($Scope -in @("Global", "Both")) {
-    Remove-Skill (Join-Path $UserHome ".agents\skills\$SkillName")
-    Remove-Skill (Join-Path $UserHome ".claude\skills\$SkillName")
-    Remove-Skill (Join-Path $UserHome ".gemini\config\skills\$SkillName")
-    Remove-ManagedInstruction (Join-Path $UserHome ".codex\AGENTS.md")
-    Remove-ManagedInstruction (Join-Path $UserHome ".claude\CLAUDE.md")
-    Remove-ManagedInstruction (Join-Path $UserHome ".gemini\GEMINI.md")
-
     $cliRoot = Join-Path $UserHome ".shashwat-skill"
-    if (-not $SkipPathUpdate) {
-        Remove-UserPathEntry (Join-Path $cliRoot "bin")
+    $globalOwnership = Get-OwnershipFilePath -BaseDir $cliRoot
+
+    foreach ($adapter in $selectedAdapters) {
+        Remove-Skill (Join-Path $UserHome $adapter.global_skill_dir)
+        Remove-ManagedInstruction (Join-Path $UserHome $adapter.global_instruction_file)
+        $remainingGlobal = @(Remove-PathOwner -OwnershipFilePath $globalOwnership -TargetKey "global-cli" -OwnerId $adapter.id)
     }
-    Remove-Skill $cliRoot
+
+    $stillOwned = @()
+    if (Test-Path -LiteralPath $globalOwnership -PathType Leaf) {
+        $manifest = Read-OwnershipManifest -OwnershipFilePath $globalOwnership
+        if ($manifest.ContainsKey("global-cli")) {
+            $stillOwned = @($manifest["global-cli"])
+        }
+    }
+
+    if ($stillOwned.Count -eq 0) {
+        if (-not $SkipPathUpdate) {
+            Remove-UserPathEntry (Join-Path $cliRoot "bin")
+        }
+        Remove-Skill $cliRoot
+    }
+    else {
+        Write-Host "[shashwat-skill] Preserved shared global CLI/payload (still owned by: $($stillOwned -join ', '))" -ForegroundColor Cyan
+    }
 }
 
 if ($Scope -in @("Project", "Both")) {
-    Remove-Skill (Join-Path $resolvedProjectPath ".agents\skills\$SkillName")
-    Remove-Skill (Join-Path $resolvedProjectPath ".claude\skills\$SkillName")
-    Remove-ManagedInstruction (Join-Path $resolvedProjectPath "AGENTS.md")
-    Remove-ManagedInstruction (Join-Path $resolvedProjectPath "CLAUDE.md")
-    Remove-ManagedInstruction (Join-Path $resolvedProjectPath "GEMINI.md")
+    $projectOwnership = Get-OwnershipFilePath -BaseDir $resolvedProjectPath
+
+    foreach ($adapter in $selectedAdapters) {
+        Remove-ManagedInstruction (Join-Path $resolvedProjectPath $adapter.project_instruction_file)
+
+        $remaining = @(Remove-PathOwner -OwnershipFilePath $projectOwnership -TargetKey $adapter.project_skill_dir -OwnerId $adapter.id)
+        if ($remaining.Count -eq 0) {
+            Remove-Skill (Join-Path $resolvedProjectPath $adapter.project_skill_dir)
+        }
+        else {
+            Write-Host "[shashwat-skill] Preserved shared $($adapter.project_skill_dir) (still owned by: $($remaining -join ', '))" -ForegroundColor Cyan
+        }
+    }
 }
 
 Write-Host "[shashwat-skill] Uninstall completed." -ForegroundColor Green

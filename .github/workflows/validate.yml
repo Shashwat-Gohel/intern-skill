@@ -2,12 +2,9 @@ name: Validate Skill Repository
 
 on:
   push:
-    branches:
-      - main
-      - 'release/**'
+    branches: [main, "feature/**"]
   pull_request:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
-    name: Validate Structure, PowerShell, and Installer
+  validate-structure-and-powershell:
+    name: 1-3. Structure, Metadata, PowerShell AST & Adapter Validation
     runs-on: windows-latest
     timeout-minutes: 10
 
@@ -27,7 +24,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate required files and version consistency
+      - name: 1. Repository and metadata validation
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -35,10 +32,14 @@ jobs:
             'SKILL.md',
             'README.md',
             'LICENSE',
+            '.gitignore',
+            'adapter-lib.ps1',
             'install.ps1',
             'intern-skill.ps1',
             'uninstall.ps1',
-            '.gitignore',
+            'adapters/claude/adapter.json',
+            'adapters/antigravity/adapter.json',
+            'adapters/codex/adapter.json',
             'references/workflow-checklist.md',
             'references/compatibility.md',
             'references/decision-and-architecture.md',
@@ -57,70 +58,13 @@ jobs:
             throw "SKILL.md must start with YAML frontmatter '---' on line 1."
           }
 
-          if ($skillContent -notmatch '(?m)^\s*version:\s*"([^"]+)"') {
-            throw "Could not extract metadata.version from SKILL.md."
-          }
-          $skillVersion = $Matches[1]
-
+          . .\adapter-lib.ps1
+          $skillVersion = Get-CanonicalSkillVersion -SkillManifestPath (Join-Path (Get-Location) 'SKILL.md')
           $readmeContent = Get-Content -LiteralPath 'README.md' -Raw
           if ($readmeContent -notmatch [regex]::Escape($skillVersion)) {
             throw "README.md does not reference SKILL.md version '$skillVersion'."
           }
 
-          Write-Host "Validated required files and version $skillVersion."
-
-      - name: Verify project-level copies match canonical files (SHA-256)
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          foreach ($entry in @('AGENTS.md', 'CLAUDE.md', 'GEMINI.md')) {
-            if (-not (Test-Path -LiteralPath $entry -PathType Leaf)) {
-              throw "Missing direct-clone entry point: $entry"
-            }
-          }
-
-          $canonicalFiles = @(
-            'SKILL.md',
-            'references/workflow-checklist.md',
-            'references/compatibility.md',
-            'references/decision-and-architecture.md',
-            'references/security-review.md',
-            'references/ci-cd-standards.md'
-          )
-
-          foreach ($targetBase in @('.agents/skills/shashwat-engineering-skill', '.claude/skills/shashwat-engineering-skill')) {
-            if (-not (Test-Path -LiteralPath $targetBase -PathType Container)) {
-              throw "Missing project-level skill directory: $targetBase"
-            }
-
-            foreach ($rel in $canonicalFiles) {
-              $src = $rel
-              $dst = Join-Path $targetBase $rel
-              if (-not (Test-Path -LiteralPath $dst -PathType Leaf)) {
-                throw "Missing project-level copy: $dst"
-              }
-              $srcHash = (Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash
-              $dstHash = (Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash
-              if ($srcHash -ne $dstHash) {
-                throw "SHA-256 mismatch between canonical '$src' ($srcHash) and '$dst' ($dstHash). Run '.\install.ps1 -Scope Project -ProjectPath .' to sync."
-              }
-            }
-
-            $actualFiles = Get-ChildItem -LiteralPath $targetBase -Recurse -File | ForEach-Object {
-              $_.FullName.Substring((Resolve-Path -LiteralPath $targetBase).Path.Length + 1).Replace('\', '/')
-            }
-            $extra = $actualFiles | Where-Object { $canonicalFiles -notcontains $_ }
-            if ($extra) {
-              throw "Stale or unexpected files in ${targetBase}: $($extra -join ', ')"
-            }
-          }
-
-          Write-Host "All project-level skill copies match canonical SHA-256 hashes."
-
-      - name: Validate internal Markdown links
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
           foreach ($doc in @('README.md', 'SKILL.md')) {
             $content = Get-Content -LiteralPath $doc -Raw
             $matches = [regex]::Matches($content, '\[[^\]]+\]\(([^)#]+)(?:#[^)]+)?\)')
@@ -132,13 +76,13 @@ jobs:
               }
             }
           }
-          Write-Host "All relative links in README.md and SKILL.md resolved."
+          Write-Host "PASS: Repository structure, version ($skillVersion), and Markdown links validated."
 
-      - name: PowerShell syntax and static safety checks
+      - name: 2. PowerShell AST syntax and static safety validation
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          foreach ($script in @('install.ps1', 'intern-skill.ps1', 'uninstall.ps1')) {
+          foreach ($script in @('adapter-lib.ps1', 'install.ps1', 'intern-skill.ps1', 'uninstall.ps1')) {
             $tokens = $null
             $errors = $null
             $fullPath = (Resolve-Path -LiteralPath $script).Path
@@ -153,64 +97,196 @@ jobs:
               throw "$script assigns to reserved variable `$HOME."
             }
           }
-          Write-Host "PowerShell syntax and static checks passed."
+          Write-Host "PASS: PowerShell AST syntax and static checks."
 
-      - name: Smoke test project installer, idempotency, and uninstaller
+      - name: 3. Adapter JSON validation (no duplicated engineering instructions)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $tempProj = Join-Path $env:RUNNER_TEMP 'skill-smoke-project'
-          if (Test-Path -LiteralPath $tempProj) { Remove-Item -LiteralPath $tempProj -Recurse -Force }
-          New-Item -ItemType Directory -Path $tempProj -Force | Out-Null
+          . .\adapter-lib.ps1
+          $adapters = @(Get-SkillAdapters -Agent All -AdaptersRoot (Join-Path (Get-Location) 'adapters'))
+          if ($adapters.Count -ne 3) {
+            throw "Expected 3 adapters, found $($adapters.Count)"
+          }
+
+          $failedInvalid = $false
+          try { Get-SkillAdapters -Agent InvalidAgent -AdaptersRoot (Join-Path (Get-Location) 'adapters') | Out-Null } catch { $failedInvalid = $true }
+          if (-not $failedInvalid) { throw "Unsupported agent identifier was not rejected." }
+
+          Write-Host "PASS: All 3 JSON adapters validated."
+
+  validate-installer-and-integrity:
+    name: 4-7. Selective Install, Ownership, Rollback, Upgrade & SHA-256 Integrity
+    runs-on: windows-latest
+    needs: validate-structure-and-powershell
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 4. Selective installation tests (Claude, Antigravity, Codex, All, Global, Project, Both)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'ci-selective'
+          if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
 
           try {
-            Set-Content -LiteralPath (Join-Path $tempProj 'AGENTS.md') -Value "# Existing Agents`r`n" -Encoding UTF8 -NoNewline
+            $pClaude = Join-Path $root 'p-claude'
+            $pAnti   = Join-Path $root 'p-anti'
+            $pCodex  = Join-Path $root 'p-codex'
+            $pBoth   = Join-Path $root 'p-both'
+            $uHome   = Join-Path $root 'u-home'
+            foreach ($d in @($pClaude, $pAnti, $pCodex, $pBoth, $uHome)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
 
-            # First install
-            & .\install.ps1 -Scope Project -ProjectPath $tempProj
-
-            foreach ($expected in @(
-              '.agents/skills/shashwat-engineering-skill/SKILL.md',
-              '.agents/skills/shashwat-engineering-skill/references/ci-cd-standards.md',
-              '.claude/skills/shashwat-engineering-skill/SKILL.md',
-              '.claude/skills/shashwat-engineering-skill/references/security-review.md',
-              'AGENTS.md',
-              'CLAUDE.md',
-              'GEMINI.md'
-            )) {
-              if (-not (Test-Path -LiteralPath (Join-Path $tempProj $expected) -PathType Leaf)) {
-                throw "Missing installed artifact: $expected"
-              }
+            & .\install.ps1 -Scope Project -Agent Claude -ProjectPath $pClaude
+            if (-not (Test-Path (Join-Path $pClaude '.claude/skills/shashwat-engineering-skill/SKILL.md'))) { throw "Claude SKILL.md missing" }
+            if ((Test-Path (Join-Path $pClaude '.agents')) -or (Test-Path (Join-Path $pClaude 'AGENTS.md')) -or (Test-Path (Join-Path $pClaude 'GEMINI.md'))) {
+              throw "Claude-only install created non-Claude files"
             }
 
-            # Idempotency check
-            & .\install.ps1 -Scope Project -ProjectPath $tempProj
-            $agentsContent = Get-Content -LiteralPath (Join-Path $tempProj 'AGENTS.md') -Raw
-            $markerCount = ([regex]::Matches($agentsContent, 'BEGIN SHASHWAT-ENGINEERING-SKILL')).Count
-            if ($markerCount -ne 1) {
-              throw "Expected 1 managed block in AGENTS.md after re-install, found $markerCount."
-            }
-            if ($agentsContent -notmatch '# Existing Agents') {
-              throw "Existing content in AGENTS.md was not preserved."
+            & .\install.ps1 -Scope Project -Agent Antigravity -ProjectPath $pAnti
+            if (-not (Test-Path (Join-Path $pAnti '.agents/skills/shashwat-engineering-skill/SKILL.md'))) { throw "Antigravity SKILL.md missing" }
+            if ((Test-Path (Join-Path $pAnti '.claude')) -or (Test-Path (Join-Path $pAnti 'CLAUDE.md')) -or (Test-Path (Join-Path $pAnti 'AGENTS.md'))) {
+              throw "Antigravity-only install created non-Antigravity files"
             }
 
-            # Uninstall check
-            & .\uninstall.ps1 -Scope Project -ProjectPath $tempProj
-            if (Test-Path -LiteralPath (Join-Path $tempProj '.agents/skills/shashwat-engineering-skill')) {
-              throw "Skill directory was not removed by uninstall.ps1."
-            }
-            $agentsAfter = Get-Content -LiteralPath (Join-Path $tempProj 'AGENTS.md') -Raw
-            if ($agentsAfter -match 'BEGIN SHASHWAT-ENGINEERING-SKILL') {
-              throw "Managed block remained in AGENTS.md after uninstall."
-            }
-            if ($agentsAfter -notmatch '# Existing Agents') {
-              throw "Unrelated content in AGENTS.md was removed during uninstall."
+            & .\install.ps1 -Scope Project -Agent Codex -ProjectPath $pCodex
+            if (-not (Test-Path (Join-Path $pCodex '.agents/skills/shashwat-engineering-skill/SKILL.md'))) { throw "Codex SKILL.md missing" }
+            if ((Test-Path (Join-Path $pCodex '.claude')) -or (Test-Path (Join-Path $pCodex 'CLAUDE.md')) -or (Test-Path (Join-Path $pCodex 'GEMINI.md'))) {
+              throw "Codex-only install created non-Codex files"
             }
 
-            Write-Host "Installer, idempotency, and uninstaller smoke tests passed."
+            & .\install.ps1 -Scope Both -Agent All -ProjectPath $pBoth -UserHome $uHome -SkipPathUpdate
+            if (-not (Test-Path (Join-Path $uHome '.shashwat-skill/bin/intern-skill.ps1'))) { throw "Global CLI missing" }
+            if (-not (Test-Path (Join-Path $pBoth '.claude/skills/shashwat-engineering-skill/SKILL.md'))) { throw "Both-scope Claude missing" }
+            if (-not (Test-Path (Join-Path $pBoth '.agents/skills/shashwat-engineering-skill/SKILL.md'))) { throw "Both-scope .agents missing" }
+
+            Write-Host "PASS: Selective and Both-scope installation tests."
           }
           finally {
-            if (Test-Path -LiteralPath $tempProj) {
-              Remove-Item -LiteralPath $tempProj -Recurse -Force -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
+          }
+
+      - name: 5. Ownership, idempotency, and selective uninstallation tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'ci-ownership'
+          if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+
+          try {
+            $proj = Join-Path $root 'proj'
+            $uHome = Join-Path $root 'u-home'
+            New-Item -ItemType Directory -Path $proj -Force | Out-Null
+            New-Item -ItemType Directory -Path $uHome -Force | Out-Null
+
+            Set-Content -LiteralPath (Join-Path $proj 'AGENTS.md') -Value "# Existing Agents`r`n" -Encoding UTF8 -NoNewline
+            Set-Content -LiteralPath (Join-Path $proj 'unrelated.txt') -Value "keep" -Encoding UTF8 -NoNewline
+
+            # Install Codex + Antigravity, repeat for idempotency
+            & .\install.ps1 -Scope Project -Agent Codex -ProjectPath $proj
+            & .\install.ps1 -Scope Project -Agent Antigravity -ProjectPath $proj
+            & .\install.ps1 -Scope Project -Agent All -ProjectPath $proj
+
+            $agentsContent = Get-Content -LiteralPath (Join-Path $proj 'AGENTS.md') -Raw
+            if (([regex]::Matches($agentsContent, 'BEGIN SHASHWAT-ENGINEERING-SKILL')).Count -ne 1) {
+              throw "Duplicate managed blocks in AGENTS.md"
             }
+
+            # Uninstall Codex -> Antigravity must remain
+            & .\uninstall.ps1 -Scope Project -Agent Codex -ProjectPath $proj
+            if (-not (Test-Path (Join-Path $proj '.agents/skills/shashwat-engineering-skill/SKILL.md'))) {
+              throw "Shared .agents skill removed while Antigravity still installed"
+            }
+            if (-not (Test-Path (Join-Path $proj 'GEMINI.md'))) { throw "GEMINI.md removed on Codex uninstall" }
+
+            # Uninstall Antigravity + Claude -> all managed removed, unrelated preserved
+            & .\uninstall.ps1 -Scope Project -Agent All -ProjectPath $proj
+            if (Test-Path (Join-Path $proj '.agents/skills/shashwat-engineering-skill')) { throw ".agents skill not removed" }
+            if ((Get-Content -LiteralPath (Join-Path $proj 'AGENTS.md') -Raw) -notmatch '# Existing Agents') { throw "Existing AGENTS.md lost" }
+            if ((Get-Content -LiteralPath (Join-Path $proj 'unrelated.txt') -Raw) -ne 'keep') { throw "unrelated.txt modified" }
+
+            # Global selective uninstall
+            & .\install.ps1 -Scope Global -Agent All -UserHome $uHome -SkipPathUpdate
+            & .\uninstall.ps1 -Scope Global -Agent Claude -UserHome $uHome -SkipPathUpdate
+            if (-not (Test-Path (Join-Path $uHome '.shashwat-skill/bin/intern-skill.ps1'))) { throw "Global CLI removed prematurely" }
+            & .\uninstall.ps1 -Scope Global -Agent All -UserHome $uHome -SkipPathUpdate
+            if (Test-Path (Join-Path $uHome '.shashwat-skill')) { throw "Global CLI not removed on -Agent All" }
+
+            Write-Host "PASS: Ownership, idempotency, and selective uninstall tests."
+          }
+          finally {
+            if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
+          }
+
+      - name: 6. Rollback and v1.1.0-to-v1.2.0 upgrade tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'ci-upgrade-rollback'
+          if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+
+          try {
+            # Simulate v1.1.0 global install upgrade
+            $uHome = Join-Path $root 'u-v110'
+            $v110Skill = Join-Path $uHome '.claude/skills/shashwat-engineering-skill'
+            New-Item -ItemType Directory -Path $v110Skill -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $v110Skill 'SKILL.md') -Value "---`r`nversion: `"1.1.0`"`r`n---`r`n" -Encoding UTF8 -NoNewline
+            New-Item -ItemType Directory -Path (Join-Path $uHome '.claude') -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $uHome '.claude/CLAUDE.md') -Value "# User Claude`r`n`r`n<!-- BEGIN SHASHWAT-ENGINEERING-SKILL -->`r`nold`r`n<!-- END SHASHWAT-ENGINEERING-SKILL -->`r`n" -Encoding UTF8 -NoNewline
+
+            & .\install.ps1 -Scope Global -Agent All -UserHome $uHome -SkipPathUpdate
+            $claudeMd = Get-Content -LiteralPath (Join-Path $uHome '.claude/CLAUDE.md') -Raw
+            if ($claudeMd -notmatch '# User Claude') { throw "Upgrade lost user CLAUDE.md content" }
+            if (([regex]::Matches($claudeMd, 'BEGIN SHASHWAT-ENGINEERING-SKILL')).Count -ne 1) { throw "Upgrade duplicated managed block" }
+
+            # Unrecognized folder protection (no -Force)
+            $badProj = Join-Path $root 'bad-proj'
+            New-Item -ItemType Directory -Path (Join-Path $badProj '.claude/skills/shashwat-engineering-skill') -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $badProj '.claude/skills/shashwat-engineering-skill/user.txt') -Value 'keep' -Encoding UTF8 -NoNewline
+            $blocked = $false
+            try { & .\install.ps1 -Scope Project -Agent Claude -ProjectPath $badProj } catch { $blocked = $true }
+            if (-not $blocked) { throw "Unrecognized folder was overwritten without -Force" }
+            if ((Get-Content -LiteralPath (Join-Path $badProj '.claude/skills/shashwat-engineering-skill/user.txt') -Raw) -ne 'keep') { throw "User file modified" }
+
+            Write-Host "PASS: Rollback/protection and v1.1.0 upgrade tests."
+          }
+          finally {
+            if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
+          }
+
+      - name: 7. Content integrity checks (SHA-256)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'ci-integrity'
+          if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+
+          try {
+            & .\install.ps1 -Scope Project -Agent All -ProjectPath $root
+            $canonical = @(
+              'SKILL.md',
+              'references/workflow-checklist.md',
+              'references/compatibility.md',
+              'references/decision-and-architecture.md',
+              'references/security-review.md',
+              'references/ci-cd-standards.md'
+            )
+            foreach ($base in @('.agents/skills/shashwat-engineering-skill', '.claude/skills/shashwat-engineering-skill')) {
+              foreach ($rel in $canonical) {
+                $srcHash = (Get-FileHash -LiteralPath $rel -Algorithm SHA256).Hash
+                $dstHash = (Get-FileHash -LiteralPath (Join-Path $root "$base/$rel") -Algorithm SHA256).Hash
+                if ($srcHash -ne $dstHash) { throw "SHA-256 mismatch for $base/$rel" }
+              }
+            }
+            Write-Host "PASS: SHA-256 content integrity verified for all agents."
+          }
+          finally {
+            if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
           }

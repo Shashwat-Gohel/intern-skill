@@ -1,5 +1,8 @@
 [CmdletBinding()]
 param(
+    [ValidateSet("Claude", "Antigravity", "Codex", "All")]
+    [string]$Agent = "All",
+
     [string]$ProjectPath,
 
     [switch]$Force
@@ -9,13 +12,20 @@ $ErrorActionPreference = "Stop"
 
 $PayloadDir = Join-Path (Split-Path -Parent $PSScriptRoot) "payload"
 $InstallerPath = Join-Path $PayloadDir "install.ps1"
+$AdapterLibPath = Join-Path $PayloadDir "adapter-lib.ps1"
+$AdaptersDir = Join-Path $PayloadDir "adapters"
+
 $RequiredFiles = @(
     "SKILL.md",
+    "adapter-lib.ps1",
     "references\workflow-checklist.md",
     "references\compatibility.md",
     "references\decision-and-architecture.md",
     "references\security-review.md",
-    "references\ci-cd-standards.md"
+    "references\ci-cd-standards.md",
+    "adapters\claude\adapter.json",
+    "adapters\antigravity\adapter.json",
+    "adapters\codex\adapter.json"
 )
 
 function Resolve-ProjectRoot([string]$ExplicitPath) {
@@ -59,10 +69,11 @@ if ($missing.Count -gt 0) {
 }
 
 $targetRoot = Resolve-ProjectRoot $ProjectPath
-Write-Host "[intern-skill] Activating shashwat-engineering-skill in project: $targetRoot" -ForegroundColor Cyan
+Write-Host "[intern-skill] Activating shashwat-engineering-skill (agent: $Agent) in project: $targetRoot" -ForegroundColor Cyan
 
 $installArgs = @{
     Scope       = "Project"
+    Agent       = $Agent
     ProjectPath = $targetRoot
 }
 if ($Force) {

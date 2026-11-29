@@ -1,0 +1,10 @@
+{
+  "id": "antigravity",
+  "display_name": "Google Antigravity",
+  "project_skill_dir": ".agents\\skills\\shashwat-engineering-skill",
+  "global_skill_dir": ".gemini\\config\\skills\\shashwat-engineering-skill",
+  "project_instruction_file": "GEMINI.md",
+  "global_instruction_file": ".gemini\\GEMINI.md",
+  "invocation": "/shashwat-engineering-skill",
+  "discovery_status": "partial"
+}

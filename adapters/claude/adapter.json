@@ -1,0 +1,10 @@
+{
+  "id": "claude",
+  "display_name": "Claude Code",
+  "project_skill_dir": ".claude\\skills\\shashwat-engineering-skill",
+  "global_skill_dir": ".claude\\skills\\shashwat-engineering-skill",
+  "project_instruction_file": "CLAUDE.md",
+  "global_instruction_file": ".claude\\CLAUDE.md",
+  "invocation": "/shashwat-engineering-skill",
+  "discovery_status": "inferred"
+}
