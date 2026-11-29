@@ -91,11 +91,11 @@ $MarkerEnd
 }
 
 function Install-Global {
-    $home = $HOME
+    $userHome = $HOME
 
-    $codexSkill = Join-Path $home ".agents\skills\$SkillName"
-    $claudeSkill = Join-Path $home ".claude\skills\$SkillName"
-    $antigravitySkill = Join-Path $home ".gemini\config\skills\$SkillName"
+    $codexSkill = Join-Path $userhome ".agents\skills\$SkillName"
+    $claudeSkill = Join-Path $userhome ".claude\skills\$SkillName"
+    $antigravitySkill = Join-Path $userhome ".gemini\config\skills\$SkillName"
 
     Install-SkillCopy $codexSkill
     Install-SkillCopy $claudeSkill
