@@ -27,24 +27,34 @@ Shashwat Engineering Skill provides a consistent engineering workflow that guide
 - Document important architectural decisions.
 - Report exactly what was changed and verified.
 
-It is designed to work across supported AI coding agents without requiring you to maintain separate engineering standards for each one.
+It works across supported AI coding agents without requiring separate engineering standards for each one.
 
-## Choose Your Installation Method
+## Supported AI Coding Agents
 
-There are two primary ways to use this skill.
+| Agent | Project skill directory | Supplementary instruction file |
+|---|---|---|
+| OpenAI Codex | `.agents/skills/` | `AGENTS.md` |
+| Claude Code | `.claude/skills/` | `CLAUDE.md` |
+| Google Antigravity | `.agents/skills/` | `GEMINI.md` |
+
+The installer generates the appropriate agent-specific structure. The repository itself maintains only one canonical engineering skill.
+
+---
+
+# Getting Started
+
+There are two ways to install the skill:
 
 | Method | Best for |
 |---|---|
 | Global installation | Developers who want the skill available across multiple projects |
 | Project-level installation | Developers who want the skill in one particular project |
 
----
+## 1. Global Installation — Install Once, Use Everywhere
 
-# 1. Global Installation — Install Once, Use Everywhere
+**Recommended for developers who regularly work on multiple projects.**
 
-**Recommended if you regularly work on multiple software projects.**
-
-Clone the repository once, install it globally, and use the `intern-skill` command to activate it in any project.
+Clone the repository once, install the skill globally, and use `intern-skill` to activate it in individual projects.
 
 ### Prerequisites
 
@@ -63,43 +73,55 @@ cd shashwat-engineering-skill
 
 ### Step 2: Install globally
 
+Install for all supported agents:
+
 ```powershell
-.\install.ps1 -Scope Global
+.\install.ps1 -Scope Global -Agent All
 ```
 
-To install globally for a specific agent only:
+Or install for a specific agent:
 
 ```powershell
 .\install.ps1 -Scope Global -Agent Claude
+
 .\install.ps1 -Scope Global -Agent Antigravity
+
 .\install.ps1 -Scope Global -Agent Codex
 ```
 
-This installs the canonical skill payload in `%USERPROFILE%\.shashwat-skill\payload`, registers the `intern-skill` command on your User `PATH`, and configures only the selected agent(s).
+The installer:
 
-### Step 3: Activate it in any project
+- Stores the canonical skill payload under `%USERPROFILE%\.shashwat-skill\payload\`.
+- Configures only the selected agent or agents.
+- Registers the `intern-skill` command on your User PATH.
+- Preserves existing user instructions and unrelated files.
 
-Open a terminal inside any existing software project and run:
+### Step 3: Activate the skill in a project
+
+Open a terminal inside an existing software project and run:
 
 ```powershell
 intern-skill
 ```
 
-Or activate for a specific agent only (default is `All`):
+By default, this activates the skill for all supported agents.
+
+To activate it for a specific agent:
 
 ```powershell
 intern-skill -Agent Claude
+
 intern-skill -Agent Antigravity
+
 intern-skill -Agent Codex
 ```
 
-That's it.
-
 The command automatically:
 
-- Detects the Git repository root (or uses the current directory if it cannot find one).
-- Installs the skill into `.agents/skills/` and `.claude/skills/`.
-- Adds the required instruction entry points to `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md`.
+- Detects the Git repository root, or uses the current directory if one cannot be found.
+- Locates the globally installed canonical skill.
+- Installs the skill into the selected agent's native discovery directory.
+- Adds the selected agent's supplementary instruction entry point where configured.
 - Preserves existing user instructions.
 - Avoids duplicating managed instruction blocks when run repeatedly.
 
@@ -109,7 +131,7 @@ You can also specify a project explicitly:
 intern-skill -ProjectPath "C:\path\to\your\project"
 ```
 
-To replace an unrecognized existing skill directory intentionally:
+To intentionally replace an unrecognized existing skill directory:
 
 ```powershell
 intern-skill -Force
@@ -137,11 +159,9 @@ Work using Shashwat Engineering Skill
 
 ---
 
-# 2. Project-Level Installation — Use It in One Project
+## 2. Project-Level Installation — Use It in One Project
 
-**Recommended if you want the skill in a specific repository without installing it globally.**
-
-You can keep a local copy of the skill repository and use its installer to distribute the skill into your target project.
+**Recommended when you want the skill in a particular repository without installing it globally.**
 
 ### Step 1: Clone the skill repository
 
@@ -153,53 +173,103 @@ cd shashwat-engineering-skill
 
 ### Step 2: Install into your project
 
+Install for all agents:
+
 ```powershell
 .\install.ps1 -Scope Project -Agent All -ProjectPath "C:\path\to\your\project"
 ```
 
-Or install for a single agent so your project receives only that agent's files:
+Or install for an individual agent:
 
 ```powershell
 .\install.ps1 -Scope Project -Agent Claude -ProjectPath "C:\path\to\your\project"
+
 .\install.ps1 -Scope Project -Agent Antigravity -ProjectPath "C:\path\to\your\project"
+
 .\install.ps1 -Scope Project -Agent Codex -ProjectPath "C:\path\to\your\project"
 ```
 
 Replace the path with your actual project directory.
 
-The installer distributes the canonical `SKILL.md` and `references/` into the selected agent's directory and adds only that agent's supplementary instruction entry point.
+The installer distributes the canonical `SKILL.md` and `references/` into the selected agent's skill directory and generates only the required supplementary instruction entry point.
 
 ---
 
-# 3. Supported AI Coding Agents
+# 3. How to Use the Skill
 
-| Agent | Skill directory | Instruction entry point |
-|---|---|---|
-| OpenAI Codex | `.agents/skills/` | `AGENTS.md` |
-| Claude Code | `.claude/skills/` | `CLAUDE.md` |
-| Google Antigravity | `.agents/skills/` | `GEMINI.md` |
+Once installed, open your project in your preferred AI coding agent.
 
-### Compatibility & Discovery Status
+You can ask the agent to use Shashwat Engineering Skill explicitly when working on engineering tasks.
 
-| Verification Type | Claude Code | Google Antigravity | OpenAI Codex |
-|---|---|---|---|
-| **Automated installer & SHA-256 tests** | Verified | Verified | Verified |
-| **Documentation-based discovery paths** | Inferred (`references/compatibility.md`) | Verified (`agy-customizations/SKILL.md`) | Inferred (`references/compatibility.md`) |
-| **Live agent session testing** | Not tested | Global loading observed; project-level not tested | Not tested |
+### Example prompts
 
-### How does invocation work?
+**Starting a new project**
 
-The skill can be loaded through agent discovery or explicit invocation where supported.
+```text
+Use Shashwat Engineering Skill to help me architect
+a scalable backend application.
+Inspect the requirements and propose a maintainable architecture
+before implementing anything.
+```
+
+**Reviewing an existing codebase**
+
+```text
+Use Shashwat Engineering Skill to review this codebase.
+
+Identify:
+- Architectural problems
+- Security vulnerabilities
+- Code quality issues
+- Performance bottlenecks
+- Missing tests
+
+Prioritize findings by severity.
+```
+
+**Building a feature**
+
+```text
+Follow Shashwat Engineering Skill while implementing
+authentication using Node.js, Express and PostgreSQL.
+
+Inspect the existing codebase first, define acceptance criteria,
+implement the feature, and run appropriate tests.
+```
+
+**Code review**
+
+```text
+Review my changes using Shashwat Engineering Skill.
+
+Check correctness, maintainability, security, edge cases,
+and test coverage.
+
+Do not modify files unless I ask you to.
+```
+
+**Debugging**
+
+```text
+Use Shashwat Engineering Skill to investigate this bug.
+
+Find the root cause before proposing a fix.
+Avoid unnecessary refactoring and verify the solution with tests.
+```
+
+### How invocation works
+
+The skill can be loaded through the agent's native discovery mechanism or explicit invocation where supported.
 
 Examples:
 
-- **Codex:** Reference `$shashwat-engineering-skill` where supported, or ask the agent to use the skill by name.
 - **Claude Code:** `/shashwat-engineering-skill`
+- **Codex:** Reference `$shashwat-engineering-skill` where supported, or ask the agent to use the skill by name.
 - **Antigravity:** `/shashwat-engineering-skill`, where supported.
 
 Exact invocation and discovery behavior can vary by agent version and configuration.
 
-**Important:** Agent Skills use prompt-level instructions. A skill cannot force every agent to load it for every request. Restart or reload your agent after installation if necessary.
+**Important:** Agent Skills provide prompt-level instructions, not an enforcement boundary. A skill cannot guarantee that every agent loads it for every request. Restart or reload your agent after installation if necessary.
 
 ---
 
@@ -260,20 +330,26 @@ Existing project documentation should be preserved rather than overwritten.
 
 # 6. Updating the Skill
 
-To update your globally installed skill:
+If you cloned the canonical repository and want to update your global installation:
 
 ```powershell
 cd path\to\shashwat-engineering-skill
 
 git pull origin main
 
-.\install.ps1 -Scope Global
+.\install.ps1 -Scope Global -Agent All
+```
+
+To update a particular agent, specify its name:
+
+```powershell
+.\install.ps1 -Scope Global -Agent Claude
 ```
 
 To update a particular project:
 
 ```powershell
-.\install.ps1 -Scope Project -ProjectPath "C:\path\to\your\project"
+.\install.ps1 -Scope Project -Agent All -ProjectPath "C:\path\to\your\project"
 ```
 
 The installer synchronizes the skill payload from the canonical repository source.
@@ -286,27 +362,39 @@ Avoid editing installed copies directly. Make changes in the source repository a
 
 You can remove the skill without deleting unrelated project instructions.
 
-### Remove specific or all agents
+### Remove a specific agent from a project
 
 ```powershell
-# Remove a single agent from a project (preserves other installed agents)
 .\uninstall.ps1 -Scope Project -Agent Claude -ProjectPath "C:\path\to\your\project"
+```
 
-# Remove all agents globally
+### Remove all agents globally
+
+```powershell
 .\uninstall.ps1 -Scope Global -Agent All
+```
 
-# Remove all agents from a project
+### Remove all agents from a project
+
+```powershell
 .\uninstall.ps1 -Scope Project -Agent All -ProjectPath "C:\path\to\your\project"
+```
 
-# Remove both
+### Remove both global and project installations
+
+```powershell
 .\uninstall.ps1 -Scope Both -Agent All -ProjectPath "C:\path\to\your\project"
 ```
 
-The uninstaller uses explicit ownership tracking (`.shashwat-skill-owners.json`) so removing one agent never deletes shared directories (such as `.agents/skills/` or global `intern-skill` files) while another agent still depends on them. Unrelated instructions are preserved.
+The uninstaller uses explicit ownership tracking (`.shashwat-skill-owners.json`) so removing one agent does not delete shared directories or global CLI files while another installed agent still depends on them.
+
+Unrelated user instructions and files are preserved.
 
 ---
 
-# 8. Repository Structure
+# 8. Universal Architecture
+
+Shashwat Engineering Skill uses a single canonical source with lightweight agent-specific adapters.
 
 ```text
 shashwat-engineering-skill/
@@ -340,11 +428,35 @@ shashwat-engineering-skill/
 └── .gitignore
 ```
 
-The root `SKILL.md` and `references/` directory are the **single canonical source of truth**. Lightweight JSON adapters in `adapters/` define only agent-specific discovery paths and metadata, making it straightforward to add new agents without duplicating engineering rules.
+### How the universal architecture works
+
+- **One canonical `SKILL.md`:** All engineering knowledge lives in one place.
+- **One `references/` directory:** Supporting engineering standards are shared across agents.
+- **Lightweight JSON adapters:** Define agent-specific discovery paths and installation metadata.
+- **One universal installer:** Generates the appropriate agent-specific installation.
+- **Shared installation logic:** Avoids duplicating agent-specific implementation across scripts.
+
+Adding support for another AI coding agent should require a new adapter and any necessary compatibility updates, rather than rewriting the engineering instructions.
+
+The repository does not maintain pre-generated copies of the skill for individual agents.
 
 ---
 
-# 9. Security and Limitations
+# 9. Compatibility, Security and Limitations
+
+### Compatibility status
+
+Installation validation and actual agent discovery are different things. The following table distinguishes them.
+
+| Verification type | Claude Code | Google Antigravity | OpenAI Codex |
+|---|---|---|---|
+| Automated installer and SHA-256 tests | Verified | Verified | Verified |
+| Documentation-based discovery paths | Inferred | Verified | Inferred |
+| Live agent session testing | Not tested | Global loading observed; project-level not tested | Not tested |
+
+Discovery behavior should be verified against the installed agent version and its official documentation.
+
+### Security considerations
 
 - Review the PowerShell scripts before executing them.
 - The installer operates on local files and directories; it does not execute target project code or install external packages.
@@ -358,7 +470,16 @@ For deterministic quality controls, combine it with tests, linters, CI checks, b
 
 # 10. Contributing
 
-Contributions are welcome! Keep all engineering workflows in root `SKILL.md` and `references/`, keep `adapters/` limited to agent metadata, and run isolated install/uninstall checks before opening a pull request.
+Contributions are welcome!
+
+When contributing:
+
+1. Keep engineering workflows in the root `SKILL.md` and `references/`.
+2. Keep `adapters/` limited to agent-specific metadata.
+3. Avoid duplicating engineering instructions.
+4. Preserve compatibility with existing supported agents.
+5. Run isolated installation and uninstallation checks.
+6. Validate changes before opening a pull request.
 
 ---
 
