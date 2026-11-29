@@ -22,15 +22,15 @@ When you start a software engineering internship, the hardest part isn't writing
 
 ## Installation (Claude Code)
 
-No installer scripts or setup steps are required. Place this repository directly into Claude Code's skills directory.
+No installer scripts or setup steps are required. Clone this repository directly into Claude Code's skills directory.
 
 ### Option 1: Project-Level Installation (Recommended)
 
-Clone directly into your project's `.claude/skills/` folder:
+Clone directly into your project's `.claude/skills/intern-skill` folder:
 
 ```powershell
 cd C:\Path\To\MyProject
-git clone https://github.com/Shashwat-Gohel/intern-skill.git .claude\skills
+git clone https://github.com/Shashwat-Gohel/intern-skill.git .claude/skills/intern-skill
 ```
 
 The skill is immediately discoverable by Claude Code. No additional setup required.
@@ -44,11 +44,12 @@ The skill is immediately discoverable by Claude Code. No additional setup requir
 MyProject/
 └── .claude/
     └── skills/
-        ├── SKILL.md
-        ├── compatibility.md
-        ├── decision-and-architecture.md
-        ├── security-review.md
-        └── workflow-checklist.md
+        └── intern-skill/
+            ├── SKILL.md
+            ├── compatibility.md
+            ├── decision-and-architecture.md
+            ├── security-review.md
+            └── workflow-checklist.md
 ```
 
 ### Option 3: Global Installation (All Projects)
@@ -57,10 +58,10 @@ Clone into your user-level Claude Code skills directory:
 
 ```powershell
 # Windows
-git clone https://github.com/Shashwat-Gohel/intern-skill.git "$env:USERPROFILE\.claude\skills"
+git clone https://github.com/Shashwat-Gohel/intern-skill.git "$env:USERPROFILE\.claude\skills\intern-skill"
 
 # macOS / Linux
-git clone https://github.com/Shashwat-Gohel/intern-skill.git ~/.claude/skills
+git clone https://github.com/Shashwat-Gohel/intern-skill.git ~/.claude/skills/intern-skill
 ```
 
 ---
@@ -95,11 +96,11 @@ Claude Code can also discover and load it automatically when you ask engineering
 Pull the latest changes inside the skill directory:
 
 ```powershell
-cd .claude\skills
+cd .claude/skills/intern-skill
 git pull origin main
 ```
 
-(Or inside `~/.claude/skills` for global installations.)
+(Or inside `~/.claude/skills/intern-skill` for global installations.)
 
 ---
 
