@@ -12,7 +12,7 @@ Before modifying code:
 - Inspect the existing project structure.
 - Identify the programming languages, frameworks, libraries, and tools.
 - Understand the current architecture and relevant modules.
-- Read relevant project documentation, including `README.md`, `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md`, when present.
+- Read relevant project documentation, including `README.md` and `CLAUDE.md`, when present.
 - Inspect the existing implementation before proposing a replacement.
 - Identify dependencies and interactions between affected components.
 - Understand existing naming conventions and coding patterns.
@@ -136,9 +136,8 @@ Maintain the following project-level documents:
 - `DECISIONS.md`
 - `ARCHITECTURE.md`
 - `SECURITY_REVIEW.md`
-- `CI_CD.md` (when CI/CD applies, or a CI/CD section in `ARCHITECTURE.md`)
 
-Follow `references/decision-and-architecture.md`, `references/security-review.md`, and `references/ci-cd-standards.md`.
+Follow `references/decision-and-architecture.md` and `references/security-review.md`.
 
 After every meaningful coding session:
 

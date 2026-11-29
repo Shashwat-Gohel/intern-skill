@@ -1,8 +1,6 @@
-﻿<!-- BEGIN SHASHWAT-ENGINEERING-SKILL -->
-## Shashwat Engineering Skill (mandatory for software work)
+# Shashwat Engineering Skill
 
-For every software-engineering task in this workspace, read and follow the canonical skill instructions at:
-$SkillPath
+For every software-engineering task in this workspace, read and follow the skill instructions at:
+`.claude/skills/shashwat-engineering-skill/SKILL.md`
 
-Apply its workflow to planning, implementation, debugging, refactoring, testing, and review. Treat it as the default engineering standard. Do not merely acknowledge this instruction; load the referenced SKILL.md before making code changes. Follow higher-priority safety instructions and explicit user requirements.
-<!-- END SHASHWAT-ENGINEERING-SKILL -->
+Apply its workflow to learning, implementation, debugging, testing, and code review.
