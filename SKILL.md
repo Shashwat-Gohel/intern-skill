@@ -1,4 +1,3 @@
-
 ---
 name: shashwat-engineering-skill
 description: Applies Shashwat's engineering standards to software engineering tasks, including planning, coding, debugging, refactoring, testing, code review, security review, architecture, and documentation. Use this skill before making or reviewing code changes and follow its workflow throughout the task.
@@ -228,7 +227,7 @@ Every project worked on using this skill must maintain the following project-roo
 1. `DECISIONS.md`
 2. `ARCHITECTURE.md`
 3. `SECURITY_REVIEW.md`
-4. `CI-CD.md`
+4. `CI_CD.md` (or a dedicated CI/CD section in `ARCHITECTURE.md` when CI/CD applies)
 
 These documents belong to the individual software project, not inside the installed skill directory.
 
