@@ -1,0 +1,5 @@
+# Local test artifacts
+.test-project/
+*.log
+.DS_Store
+Thumbs.db
