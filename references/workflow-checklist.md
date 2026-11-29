@@ -136,8 +136,9 @@ Maintain the following project-level documents:
 - `DECISIONS.md`
 - `ARCHITECTURE.md`
 - `SECURITY_REVIEW.md`
+- `CI_CD.md` (when CI/CD applies, or a CI/CD section in `ARCHITECTURE.md`)
 
-Follow `references/decision-and-architecture.md` and `references/security-review.md`.
+Follow `references/decision-and-architecture.md`, `references/security-review.md`, and `references/ci-cd-standards.md`.
 
 After every meaningful coding session:
 
