@@ -8,7 +8,7 @@ AI makes it easy to ship code you don't understand. `intern-skill` makes Claude 
 
 Built by a final-year CS student who wanted a mentor while starting an internship, and open to contributions from people who've been there.
 
-> **Demo:** _Add a screenshot or short GIF of the skill running here._
+
 
 ## Modes
 
