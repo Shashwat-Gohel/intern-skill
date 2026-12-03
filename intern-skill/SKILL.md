@@ -23,6 +23,7 @@ Read the reference files at these times. Each file uses rule IDs (example: WF-5,
 | Before you run commands, install packages, or change an interface or schema | [compatibility.md](references/compatibility.md) (CP) |
 | Before you finish a task, or when you make a design choice | [decision-and-architecture.md](references/decision-and-architecture.md) (DA) |
 | Code touches auth, input, APIs, secrets, files, or dependencies; and before you finish | [security-review.md](references/security-review.md) (SEC) |
+| Facing a non-trivial design or architecture decision with competing trade-offs | [multi-model-decision.md](references/multi-model-decision.md) (MM) |
 
 Re-read `workflow-checklist.md` section WF-10 before you say a task is done. In a long session, re-read the relevant file instead of relying on memory.
 
